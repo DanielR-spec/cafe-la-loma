@@ -34,7 +34,7 @@ const Home = () => {
         <div className="hero-copy">
           <span className="eyebrow">CAFÉ COLOMBIANO · HECHO CON ORIGEN</span>
           <h2>Hay lugares que<br /><em>se sienten como casa.</em></h2>
-          <p>Café de nuestras montañas, tostado en pequeños lotes y listo para acompañar tus mejores momentos.</p>
+          <p>Café de nuestras montañas, listo para acompañar tus mejores momentos.</p>
           <button className="hero-cta" onClick={() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })}>Descubre nuestros cafés <span>↘</span></button>
         </div>
         <div className="hero-note"><span>DESDE LAS MONTAÑAS DE COLOMBIA</span><strong>Una buena taza<br />cambia el día.</strong></div>
