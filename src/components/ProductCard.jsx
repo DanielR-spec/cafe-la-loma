@@ -72,12 +72,11 @@ const ProductCard = ({ product }) => {
           onClick={() => navigate(`/product/${product.slug || product.id}`)}
           style={{ cursor: 'pointer' }}
         >
-          <img
-            src={product.img || 'https://via.placeholder.com/300?text=No+Image'}
-            alt={computedName}
-            className="product-image"
-            loading="lazy"
-          />
+          {product.img ? (
+            <img src={product.img} alt={computedName} className="product-image" loading="lazy" />
+          ) : (
+            <div className="product-image-placeholder">Fotografía por confirmar</div>
+          )}
 
           {product.isSuperDeal ? (
             <div className="badge badge-super">
@@ -103,6 +102,9 @@ const ProductCard = ({ product }) => {
               <span className="price-current">
                 {formatAndInflatePrice(displayPriceCurrent)}
               </span>
+              {product.variations?.length === 1 && product.variations[0].name !== 'Default' && (
+                <span className="product-variant">{product.variations[0].name}</span>
+              )}
             </div>
 
             <button

@@ -41,7 +41,7 @@ const ProductModal = ({ product, onClose }) => {
       variationLabel = selectedVariation.name;
     }
   }
-  const displayName = variationLabel || product.nombre || 'Producto';
+  const displayName = [product.nombre || 'Producto', variationLabel].filter(Boolean).join(' · ');
 
   const priceCurrent = formatAndInflatePrice(displayPriceCurrent);
   const isPriceLoading = !product?.isProcessed;
@@ -58,11 +58,11 @@ const ProductModal = ({ product, onClose }) => {
         <button className="modal-close-btn" onClick={onClose} aria-label="Cerrar detalles del producto">&times;</button>
         <div className="modal-layout">
           <div className="modal-image-container">
-            <img
-              src={product.img || 'https://via.placeholder.com/300?text=No+Image'}
-              alt={displayName}
-              className="modal-image"
-            />
+            {product.img ? (
+              <img src={product.img} alt={displayName} className="modal-image" />
+            ) : (
+              <div className="modal-image-placeholder">Fotografía por confirmar</div>
+            )}
           </div>
           <div className="modal-info">
             <h2 className="modal-title">{displayName}</h2>
@@ -80,11 +80,11 @@ const ProductModal = ({ product, onClose }) => {
             <div className="modal-description">
               <h3>Detalles</h3>
               <p>{product.description || 'Seleccionado cuidadosamente para acompañar tu ritual del café.'}</p>
-              <ul>
-                <li>{product.notes || 'Origen colombiano seleccionado'}</li>
-                <li>{product.weight || 'Calidad seleccionada por Café La Loma'}</li>
-                <li>{product.roast || 'Empacado para conservar su frescura'}</li>
-              </ul>
+              {(product.notes || product.weight || product.roast) && (
+                <ul>
+                  {[product.notes, product.weight, product.roast].filter(Boolean).map(detail => <li key={detail}>{detail}</li>)}
+                </ul>
+              )}
             </div>
 
             {product.variations && product.variations.length > 1 && (
