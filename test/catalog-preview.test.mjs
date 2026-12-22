@@ -13,7 +13,7 @@ test('catalog preview distinguishes reported raw inventory from saleable stock a
     assert.match(html, /Caturra · Pergamino seco/);
     assert.match(html, /Caturra · Verde trillado/);
     assert.equal((html.match(/En planificación · no disponible para compra/g) || []).length, 2);
-    assert.equal((html.match(/Cantidad total reportada: 300 kg al 22\/12\/2026; no equivale a disponibilidad para venta/g) || []).length, 2);
+    assert.equal((html.match(/Inventario de referencia: 300 kg reportados al 22\/12\/2026; puede variar y no garantiza disponibilidad/g) || []).length, 2);
     assert.match(html, /Precio orientativo: \$30\.000 COP\/kg · disponibilidad por confirmar/);
     assert.match(html, /Precio orientativo: \$45\.000 COP\/kg · disponibilidad por confirmar/);
     assert.match(html, /250 g \$32\.000 COP y 500 g \$60\.000 COP/);
