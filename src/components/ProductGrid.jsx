@@ -17,8 +17,15 @@ const ProductGrid = ({ products }) => {
       gap: '2rem',
       padding: '2rem 0'
     }}>
-      {products.map((product, index) => (
-        <ProductCard key={index} product={product} />
+      {products.map(product => (
+        product.isPreview ? (
+          <article className="catalog-preview glass-panel" key={product.id}>
+            <span className="eyebrow">{product.categoria}</span>
+            <h3>{product.nombre}</h3>
+            <p>{product.description}</p>
+            <p className="catalog-preview-status">{product.previewStatus}</p>
+          </article>
+        ) : <ProductCard key={product.id} product={product} />
       ))}
     </div>
   );

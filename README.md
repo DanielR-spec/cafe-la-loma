@@ -11,7 +11,7 @@
 
 ## Current capabilities and limitations
 
-- The storefront can display its local sample catalog or replace it with published products from Supabase. If the remote catalog is empty or unavailable, the local selection remains visible.
+- The storefront shows an informational local preview of the farm's Caturra coffees and planned presentations when the Supabase catalog is empty or unavailable. The preview has no prices, inventory counts, or purchase buttons; it is replaced by published Supabase products when available.
 - Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
 - Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
 - Account recovery and password-reset screens are implemented; the Supabase Auth Site URL and redirect allowlist must include the custom domain for reset links to work.
