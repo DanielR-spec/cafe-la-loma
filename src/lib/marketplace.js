@@ -46,7 +46,7 @@ export const fetchOrderById = async orderId => {
   const client = requireSupabase();
   const { data, error } = await client
     .from('orders')
-    .select('id, status, currency, total_amount, created_at, order_items(id, product_id, variant_id, quantity, unit_price, subtotal, products(name), product_variants(name)), payments(id, provider, status, amount)')
+    .select('id, tracking_code, status, currency, total_amount, shipping_amount, recipient_name, shipping_address, shipping_city, shipping_department, shipping_phone, created_at, order_items(id, product_id, variant_id, quantity, unit_price, subtotal, products(name), product_variants(name)), payments(id, provider, status, amount)')
     .eq('id', orderId.trim())
     .maybeSingle();
 

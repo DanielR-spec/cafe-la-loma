@@ -76,7 +76,7 @@ const Tracking = () => {
           <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📦</div>
           <h1 className="tracking-title text-gradient" style={{ marginBottom: '1rem' }}>Rastrea tu Pedido</h1>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
-            Ingresa el código de seguimiento que enviamos a tu correo electrónico o que se generó al confirmar la compra.
+            Ingresa el código de seguimiento que aparece en la confirmación de tu pedido.
           </p>
           <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <input

@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { normalizeShippingDetails } from './checkout-validation.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_CART_ITEMS = 20;
@@ -89,14 +90,16 @@ Deno.serve(async request => {
   }
 
   const { items, orderId, provider = 'mercado_pago' } = payload ?? {};
+  const shipping = normalizeShippingDetails(payload?.shipping);
   if (
     !Array.isArray(items) ||
     items.length < 1 ||
     items.length > MAX_CART_ITEMS ||
     (orderId != null && (typeof orderId !== 'string' || !UUID_PATTERN.test(orderId))) ||
-    !['mercado_pago', 'stripe'].includes(provider)
+    !['mercado_pago', 'stripe'].includes(provider) ||
+    !shipping
   ) {
-    return jsonResponse({ error: 'Invalid cart or order id.' }, 400, origin);
+    return jsonResponse({ error: 'Invalid cart, shipping details, or order id.' }, 400, origin);
   }
   if (provider === 'mercado_pago' && !mpAccessToken) {
     return jsonResponse({ error: 'Mercado Pago is not configured.' }, 503, origin);
@@ -165,20 +168,32 @@ Deno.serve(async request => {
     return jsonResponse({ error: 'Cart total is invalid.' }, 400, origin);
   }
 
-  const { data: savedOrderId, error: orderError } = await admin.rpc('upsert_checkout_order', {
+  const { data: savedOrderId, error: orderError } = await admin.rpc('create_checkout_order', {
     p_order_id: orderId ?? null,
     p_user_id: user.id,
     p_total_amount: totalAmount,
-    p_items: orderItems
+    p_items: orderItems,
+    p_shipping: shipping
   });
   if (orderError || !savedOrderId) {
     return jsonResponse({ error: 'Unable to create checkout order.' }, 500, origin);
   }
+  const { data: savedOrder, error: savedOrderLookupError } = await admin
+    .from('orders')
+    .select('tracking_code')
+    .eq('id', savedOrderId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (savedOrderLookupError || !savedOrder?.tracking_code) {
+    return jsonResponse({ error: 'Unable to retrieve order tracking code.' }, 500, origin);
+  }
 
   const siteUrl = new URL(origin);
   const basePath = (Deno.env.get('CHECKOUT_BASE_PATH') ?? '/').replace(/\/?$/, '/');
-  const checkoutUrl = (status: string) =>
-    new URL(`${basePath}#/checkout?status=${status}`, siteUrl).toString();
+  const checkoutUrl = (status: string) => {
+    const query = new URLSearchParams({ status, orderId: savedOrderId });
+    return new URL(`${basePath}#/checkout?${query}`, siteUrl).toString();
+  };
   const idempotencyKey = typeof payload?.idempotencyKey === 'string' && payload.idempotencyKey.length > 0
     ? payload.idempotencyKey.slice(0, 128)
     : crypto.randomUUID();
@@ -269,6 +284,7 @@ Deno.serve(async request => {
     }
     return jsonResponse({
       orderId: savedOrderId,
+      trackingCode: savedOrder.tracking_code,
       provider: 'mercado_pago',
       init_point: preference.init_point,
       sandbox_init_point: preference.sandbox_init_point ?? null
@@ -359,6 +375,7 @@ Deno.serve(async request => {
   }
   return jsonResponse({
     orderId: savedOrderId,
+    trackingCode: savedOrder.tracking_code,
     provider: 'stripe',
     url: session.url,
     sessionId: session.id

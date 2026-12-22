@@ -20,7 +20,7 @@
 - Order tracking calls the Supabase tracking-code lookup function.
 - There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
 - The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
-- The Supabase database has the initial marketplace schema but no approved live catalog or inventory. Payment migration `002_payment_provider_attempts.sql` is not applied remotely yet. Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
+- The Supabase database has the initial marketplace schema but no approved live catalog or inventory. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` are not applied remotely yet. Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
 
 ## Technology Stack
 
@@ -68,6 +68,8 @@ Run these from the repository folder:
 See [docs/DRIVE_SYNC.md](docs/DRIVE_SYNC.md) for the Google Sheets/Drive catalog sync setup, schema, and safe apply procedure.
 
 See [docs/CATALOG_OPERATIONS.md](docs/CATALOG_OPERATIONS.md) for the database architecture, source-of-truth decisions, catalog field ownership, and administrator workflows.
+
+See [docs/PRODUCTION_CHECKLIST.md](docs/PRODUCTION_CHECKLIST.md) for deployment, integration, and launch acceptance items.
 
 ## Project Structure
 
@@ -118,7 +120,7 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 
 ## Payments and Integrations
 
-- Apply `supabase/migrations/002_payment_provider_attempts.sql` to Supabase before deploying the updated payment functions; it adds provider support, payment-attempt history, and webhook idempotency storage.
+- Apply migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` to Supabase before deploying the updated payment functions; they add provider/attempt records and persist validated shipping details. Shipping is currently free for all orders.
 - Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://cafelaloma.co`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
 - For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Supabase Function secrets. Set `VITE_PAYMENT_PROVIDERS=mercado_pago,stripe` only after the server credentials and a Stripe account are ready. A publishable key is not required by the hosted Checkout Sessions implementation.
 - Deploy `create-preference`, `payment-webhook`, and `stripe-webhook` only after the relevant credentials and HTTPS webhook endpoints are configured. Register Mercado Pago webhook events and Stripe `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, and `charge.refunded` with each provider.

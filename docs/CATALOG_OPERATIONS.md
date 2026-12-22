@@ -4,7 +4,7 @@
 
 - **Database provider:** Supabase PostgreSQL.
 - **Configured project:** `lgmmtbwcioxwvuwkkkyv` (`https://lgmmtbwcioxwvuwkkkyv.supabase.co`).
-- **Environment:** the repository's local `.env` is configured for this project. Migration `001_marketplace.sql` is applied remotely. Migration `002_payment_provider_attempts.sql` exists locally but has not been applied to the live database.
+- **Environment:** the repository's local `.env` is configured for this project. Migration `001_marketplace.sql` is applied remotely. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` exist locally but have not been applied to the live database.
 - **Customer access:** the React application reads the public, anonymous catalog with the Supabase anon key. An anon key is intentionally public; it must not be replaced with a service-role key.
 - **Live catalog state:** a live read check currently returned zero categories, zero products, and zero variants. No inventory or catalog health result can be confirmed publicly because inventory is not readable by the anonymous role.
 
@@ -23,6 +23,8 @@ Supabase is the authority for the live marketplace once records are published. T
 | `public.profiles` | User/admin role | `id uuid` | `id -> auth.users.id` |
 
 Other operational tables include `payments`, `payment_attempts`, and `payment_webhook_events`. The latter two, plus provider columns/constraints added to existing tables, are pending migration `002` in the live project.
+
+Migration `003` adds recipient/contact/address fields to each order. Checkout currently applies the approved free-shipping policy, records `shipping_amount=0`, and keeps these details private to the order owner and administrators; the public tracking lookup does not return the address or phone.
 
 ### Product fields
 
