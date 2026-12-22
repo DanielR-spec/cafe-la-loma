@@ -20,7 +20,7 @@
 - Order tracking calls the Supabase tracking-code lookup function.
 - There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
 - The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
-- The Supabase database has the initial marketplace schema but no approved live catalog or inventory. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` are not applied remotely yet. Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
+- The Supabase database has the marketplace schema but no approved live catalog or inventory. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` were applied manually in the production SQL Editor; their CLI migration-history state has not been reconciled. The matching Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
 
 ## Technology Stack
 
@@ -105,7 +105,7 @@ The site is published at <https://cafelaloma.co/> using a GitHub Pages custom do
 
 The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci`, lint, and the production build, uploads `dist/`, and deploys it with GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
 
-The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from repository Actions variables. These public values are configured in the repository. The storefront changes are deployed; the payment migration and Edge Function changes still require separate Supabase setup and deployment.
+The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from repository Actions variables. These public values are configured in the repository. The storefront changes are deployed; the payment Edge Function changes still require separate Supabase deployment and verification.
 
 ## Environment Variables
 
@@ -121,14 +121,14 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 
 ## Payments and Integrations
 
-- Apply migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` to Supabase before deploying the updated payment functions; they add provider/attempt records and persist validated shipping details. Shipping is currently free for all orders.
+- Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` have been applied manually to production; they add provider/attempt records and persist validated shipping details. The Supabase migration-history state has not been reconciled, so do not blindly re-run them with the CLI. Apply them normally to fresh environments. Shipping is currently free for all orders.
 - Keep the GitHub Actions variable `VITE_CHECKOUT_ENABLED` unset or `false` until the migrations and matching checkout Edge Function are deployed and verified; set it to `true` only after test-mode checkout passes.
 - Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://cafelaloma.co`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
 - For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Supabase Function secrets. Set `VITE_PAYMENT_PROVIDERS=mercado_pago,stripe` only after the server credentials and a Stripe account are ready. A publishable key is not required by the hosted Checkout Sessions implementation.
 - Deploy `create-preference`, `payment-webhook`, and `stripe-webhook` only after the relevant credentials and HTTPS webhook endpoints are configured. Register Mercado Pago webhook events and Stripe `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, and `charge.refunded` with each provider.
 - Set optional `CHECKOUT_BASE_PATH=/cafe-la-loma/` only if the legacy GitHub Pages project URL is used directly; the custom domain uses `/`.
 - The current public code does not establish that Stripe onboarding is available for any Colombian legal structure. Keep Stripe disabled unless the owner verifies eligibility and activates the account.
-- The Supabase Auth Site URL still targets the legacy GitHub Pages URL. Before testing email confirmations on the custom domain, update it to `https://cafelaloma.co/` and allowlist that callback URL. The dashboard update remains pending.
+- Supabase Auth now uses `https://cafelaloma.co/` as its Site URL and allows the exact redirect origin `https://cafelaloma.co`. Signup confirmation and password recovery email flows still need end-to-end testing on the custom domain.
 - Product records, prices, variants, and inventory must be reviewed and entered before checkout can be exercised. The Drive importer currently produces a local snapshot only; it does not seed Supabase.
 - Google Fonts and Unsplash remain external asset sources. Replace sample product content and image references with approved business catalog data before public commerce launch.
 

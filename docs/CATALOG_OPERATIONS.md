@@ -4,7 +4,7 @@
 
 - **Database provider:** Supabase PostgreSQL.
 - **Configured project:** `lgmmtbwcioxwvuwkkkyv` (`https://lgmmtbwcioxwvuwkkkyv.supabase.co`).
-- **Environment:** the repository's local `.env` is configured for this project. Migration `001_marketplace.sql` is applied remotely. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` exist locally but have not been applied to the live database.
+- **Environment:** the repository's local `.env` is configured for this project. Migrations `001_marketplace.sql`, `002_payment_provider_attempts.sql`, and `003_checkout_shipping.sql` are applied remotely. Migrations 002 and 003 were applied manually in the production SQL Editor; CLI migration-history tracking was not present during verification and has not been reconciled. Do not blindly re-run them against production.
 - **Customer access:** the React application reads the public, anonymous catalog with the Supabase anon key. An anon key is intentionally public; it must not be replaced with a service-role key.
 - **Live catalog state:** a live read check currently returned zero categories, zero products, and zero variants. No inventory or catalog health result can be confirmed publicly because inventory is not readable by the anonymous role.
 
@@ -22,9 +22,9 @@ Supabase is the authority for the live marketplace once records are published. T
 | `public.orders` | Order history | `id uuid` | `user_id -> profiles.id` |
 | `public.profiles` | User/admin role | `id uuid` | `id -> auth.users.id` |
 
-Other operational tables include `payments`, `payment_attempts`, and `payment_webhook_events`. The latter two, plus provider columns/constraints added to existing tables, are pending migration `002` in the live project.
+Other operational tables include `payments`, `payment_attempts`, and `payment_webhook_events`. The latter two, plus provider columns/constraints added to existing tables, were added by migration `002`, which has been applied to production.
 
-Migration `003` adds recipient/contact/address fields to each order. Checkout currently applies the approved free-shipping policy, records `shipping_amount=0`, and keeps these details private to the order owner and administrators; the public tracking lookup does not return the address or phone.
+Migration `003` adds recipient/contact/address fields to each order and a service-role-only checkout RPC. Checkout currently applies the approved free-shipping policy, records `shipping_amount=0`, and keeps these details private to the order owner and administrators; the public tracking lookup does not return the address or phone. The schema and RPC permissions were verified in production after applying the migration. The matching Edge Function deployment and end-to-end checkout test remain outstanding.
 
 ### Product fields
 

@@ -10,10 +10,11 @@
 
 ## Supabase and authentication
 
-- [ ] Set the Supabase Auth Site URL to `https://cafelaloma.co/`.
-- [ ] Add the custom domain to the Auth redirect allowlist and test signup confirmation and password recovery emails.
+- [x] Set the Supabase Auth Site URL to `https://cafelaloma.co/` and add `https://cafelaloma.co` to the redirect allowlist.
+- [ ] Test signup confirmation and password recovery emails on the custom domain.
 - [x] Keep the service-role key and payment credentials server-side.
-- [ ] Apply migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql`.
+- [x] Apply migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` manually in the production SQL Editor.
+- [ ] Reconcile manually applied migrations with Supabase migration history before using CLI migrations against production; the history table was not present during verification.
 - [ ] Verify RLS with anonymous, customer, and admin accounts.
 - [ ] Verify session persistence, expiry, sign-out, and protected checkout behavior with real test accounts.
 
@@ -29,8 +30,8 @@
 ## Checkout, shipping, and orders
 
 - [x] Shipping policy selected: free for all orders.
-- [x] Collect recipient, address, city, department, and phone in checkout; server-side validation and private order storage require migration 003.
-- [ ] Apply migration 003 and deploy the matching checkout Edge Function.
+- [x] Collect recipient, address, city, department, and phone in checkout; server-side validation and private order storage are implemented and migration 003 is applied.
+- [ ] Deploy the matching checkout Edge Function.
 - [ ] Keep `VITE_CHECKOUT_ENABLED` unset or `false` until test-mode checkout passes; enable it only afterward.
 - [ ] Make order creation idempotent across retries and page reloads.
 - [ ] Verify provider return states against the database/webhook; never trust a redirect as proof of payment.
