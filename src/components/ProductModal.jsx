@@ -120,7 +120,7 @@ const ProductModal = ({ product, onClose }) => {
 
             <button
               className="modal-add-btn"
-              disabled={isPriceLoading}
+              disabled={isPriceLoading || Boolean(product.isLocalCatalog)}
               onClick={() => {
                 if (isPriceLoading) return;
                 addToCart({

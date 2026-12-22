@@ -1,5 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { paymentMatchesOrder, toMinorUnits } from './payment-validation.mjs';
+import {
+  getVerifiedOrderStatus,
+  getVerifiedPaymentStatus,
+  paymentMatchesOrder,
+  toMinorUnits
+} from './payment-validation.mjs';
 
 const textEncoder = new TextEncoder();
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -86,15 +91,6 @@ Deno.serve(async request => {
     return new Response('Invalid payment reference', { status: 400 });
   }
 
-  const statusByPaymentStatus = {
-    approved: 'paid',
-    pending: 'pending',
-    in_process: 'pending',
-    rejected: 'cancelled',
-    cancelled: 'cancelled',
-    refunded: 'refunded',
-    charged_back: 'refunded'
-  };
   const paymentStatusByPaymentStatus = {
     approved: 'approved',
     pending: 'pending',
@@ -104,17 +100,28 @@ Deno.serve(async request => {
     refunded: 'refunded',
     charged_back: 'refunded'
   };
-  if (!Object.hasOwn(statusByPaymentStatus, payment.status)) {
+  if (!Object.hasOwn(paymentStatusByPaymentStatus, payment.status)) {
     return new Response('Unsupported payment status', { status: 200 });
   }
-  const nextStatus = statusByPaymentStatus[payment.status];
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
+  const eventId = typeof body?.id === 'string' || typeof body?.id === 'number'
+    ? String(body.id)
+    : requestId;
+  const { data: existingEvent, error: eventLookupError } = await admin
+    .from('payment_webhook_events')
+    .select('id, processed_at')
+    .eq('provider', 'mercado_pago')
+    .eq('event_id', eventId)
+    .maybeSingle();
+  if (eventLookupError) return new Response('Unable to check webhook event', { status: 500 });
+  if (existingEvent?.processed_at) return new Response('OK', { status: 200 });
+
   const { data: order, error: orderLookupError } = await admin
     .from('orders')
-    .select('id, total_amount, currency')
+    .select('id, status, total_amount, currency')
     .eq('id', orderId)
     .maybeSingle();
   if (orderLookupError) return new Response('Unable to verify order', { status: 500 });
@@ -123,22 +130,66 @@ Deno.serve(async request => {
     return new Response('Payment amount or currency does not match order', { status: 409 });
   }
 
+  if (!existingEvent) {
+    const { error: eventInsertError } = await admin
+      .from('payment_webhook_events')
+      .insert({
+        provider: 'mercado_pago',
+        event_id: eventId,
+        event_type: typeof body?.type === 'string' ? body.type : 'payment',
+        provider_payment_id: dataId
+      });
+    if (eventInsertError) return new Response('Unable to record webhook event', { status: 500 });
+  }
+
   const amountInMinorUnits = toMinorUnits(payment.transaction_amount);
+  const { data: existingPayment, error: paymentLookupError } = await admin
+    .from('payments')
+    .select('status')
+    .eq('order_id', orderId)
+    .eq('provider', 'mercado_pago')
+    .maybeSingle();
+  if (paymentLookupError) return new Response('Unable to check payment status', { status: 500 });
+  const verifiedPaymentStatus = getVerifiedPaymentStatus(
+    existingPayment?.status,
+    paymentStatusByPaymentStatus[payment.status]
+  );
   const { error: paymentError } = await admin.from('payments').upsert({
     order_id: orderId,
     provider: 'mercado_pago',
     provider_reference: String(payment.id),
-    status: paymentStatusByPaymentStatus[payment.status],
+    status: verifiedPaymentStatus,
     amount: amountInMinorUnits / 100,
+    currency: order.currency,
     metadata: {},
     updated_at: new Date().toISOString()
   }, { onConflict: 'order_id,provider' });
   if (paymentError) return new Response('Unable to save payment', { status: 500 });
 
+  const { error: attemptError } = await admin.from('payment_attempts').upsert({
+    order_id: orderId,
+    provider: 'mercado_pago',
+    provider_reference: String(payment.id),
+    status: verifiedPaymentStatus,
+    amount: amountInMinorUnits / 100,
+    currency: order.currency,
+    idempotency_key: `webhook:${eventId}`,
+    metadata: {},
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'order_id,provider,idempotency_key' });
+  if (attemptError) return new Response('Unable to save payment attempt', { status: 500 });
+
+  const verifiedOrderStatus = getVerifiedOrderStatus(order.status, verifiedPaymentStatus);
   const { error: orderError } = await admin.from('orders')
-    .update({ status: nextStatus, updated_at: new Date().toISOString() })
+    .update({ status: verifiedOrderStatus, updated_at: new Date().toISOString() })
     .eq('id', orderId);
   if (orderError) return new Response('Unable to update order', { status: 500 });
+  const { error: eventUpdateError } = await admin
+    .from('payment_webhook_events')
+    .update({ processed_at: new Date().toISOString() })
+    .eq('provider', 'mercado_pago')
+    .eq('event_id', eventId);
+  if (eventUpdateError) return new Response('Unable to complete webhook event', { status: 500 });
 
   return new Response('OK', { status: 200 });
 });

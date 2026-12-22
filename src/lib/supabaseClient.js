@@ -24,3 +24,14 @@ export const supabaseConfig = Object.freeze({
 export const supabase = supabaseConfig.configured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
+
+const configuredProviders = (import.meta.env.VITE_PAYMENT_PROVIDERS ?? 'mercado_pago')
+  .split(',')
+  .map(provider => provider.trim())
+  .filter(provider => provider === 'mercado_pago' || provider === 'stripe');
+
+export const paymentProviders = Object.freeze({
+  configured: [...new Set(['mercado_pago', ...configuredProviders])],
+  mercadoPago: true,
+  stripe: configuredProviders.includes('stripe')
+});

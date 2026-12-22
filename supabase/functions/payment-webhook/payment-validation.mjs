@@ -15,3 +15,21 @@ export const paymentMatchesOrder = (payment, order) => {
   const orderAmount = toMinorUnits(order?.total_amount);
   return paymentAmount !== null && paymentAmount === orderAmount;
 };
+
+export const getVerifiedOrderStatus = (currentStatus, paymentStatus) => {
+  if (currentStatus === 'refunded' || paymentStatus === 'refunded') return 'refunded';
+  if (paymentStatus === 'approved') {
+    return ['processing', 'shipped', 'completed'].includes(currentStatus) ? currentStatus : 'paid';
+  }
+  if (['paid', 'processing', 'shipped', 'completed', 'cancelled'].includes(currentStatus)) {
+    return currentStatus;
+  }
+  if (paymentStatus === 'rejected' || paymentStatus === 'cancelled') return 'cancelled';
+  return 'pending';
+};
+
+export const getVerifiedPaymentStatus = (currentStatus, paymentStatus) => {
+  if (currentStatus === 'refunded' || paymentStatus === 'refunded') return 'refunded';
+  if (currentStatus === 'approved' && paymentStatus !== 'refunded') return 'approved';
+  return paymentStatus;
+};

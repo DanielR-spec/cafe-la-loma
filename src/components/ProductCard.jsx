@@ -107,6 +107,8 @@ const ProductCard = ({ product }) => {
 
             <button
               className="add-to-cart-btn"
+              disabled={Boolean(product.isLocalCatalog)}
+              title={product.isLocalCatalog ? 'Disponible después de publicar este producto en el catálogo en línea' : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

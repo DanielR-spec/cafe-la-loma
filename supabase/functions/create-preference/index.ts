@@ -18,6 +18,16 @@ const isMercadoPagoUrl = value => {
   }
 };
 
+const isStripeUrl = value => {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname === 'checkout.stripe.com';
+  } catch {
+    return false;
+  }
+};
+
 const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
   .split(',')
   .map(origin => origin.trim())
@@ -53,8 +63,9 @@ Deno.serve(async request => {
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const mpAccessToken = Deno.env.get('MP_ACCESS_TOKEN');
+  const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
 
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !mpAccessToken) {
+  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     return jsonResponse({ error: 'Checkout is not configured.' }, 503, origin);
   }
 
@@ -77,14 +88,21 @@ Deno.serve(async request => {
     return jsonResponse({ error: 'Invalid JSON body.' }, 400, origin);
   }
 
-  const { items, orderId } = payload ?? {};
+  const { items, orderId, provider = 'mercado_pago' } = payload ?? {};
   if (
     !Array.isArray(items) ||
     items.length < 1 ||
     items.length > MAX_CART_ITEMS ||
-    (orderId != null && (typeof orderId !== 'string' || !UUID_PATTERN.test(orderId)))
+    (orderId != null && (typeof orderId !== 'string' || !UUID_PATTERN.test(orderId))) ||
+    !['mercado_pago', 'stripe'].includes(provider)
   ) {
     return jsonResponse({ error: 'Invalid cart or order id.' }, 400, origin);
+  }
+  if (provider === 'mercado_pago' && !mpAccessToken) {
+    return jsonResponse({ error: 'Mercado Pago is not configured.' }, 503, origin);
+  }
+  if (provider === 'stripe' && !stripeSecretKey) {
+    return jsonResponse({ error: 'Stripe is not configured.' }, 503, origin);
   }
 
   const requestedItems = [];
@@ -131,7 +149,7 @@ Deno.serve(async request => {
       return jsonResponse({ error: 'One or more cart items are unavailable.' }, 409, origin);
     }
     const unitPrice = Number(variant.price);
-    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+    if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
       return jsonResponse({ error: 'Invalid catalog price.' }, 409, origin);
     }
     orderItems.push({
@@ -158,81 +176,191 @@ Deno.serve(async request => {
   }
 
   const siteUrl = new URL(origin);
-  let preferenceResponse;
+  const basePath = (Deno.env.get('CHECKOUT_BASE_PATH') ?? '/').replace(/\/?$/, '/');
+  const checkoutUrl = (status: string) =>
+    new URL(`${basePath}#/checkout?status=${status}`, siteUrl).toString();
+  const idempotencyKey = typeof payload?.idempotencyKey === 'string' && payload.idempotencyKey.length > 0
+    ? payload.idempotencyKey.slice(0, 128)
+    : crypto.randomUUID();
+
+  if (provider === 'mercado_pago') {
+    let preferenceResponse;
+    try {
+      preferenceResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${mpAccessToken}`,
+          'Content-Type': 'application/json',
+          'X-Idempotency-Key': idempotencyKey
+        },
+        body: JSON.stringify({
+          external_reference: savedOrderId,
+          items: variants.map(variant => {
+            const requested = requestedItems.find(item => item.variantId === variant.id);
+            return {
+              id: variant.id,
+              title: `${variant.products.name} - ${variant.name}`,
+              quantity: requested.quantity,
+              currency_id: variant.currency,
+              unit_price: Number(variant.price)
+            };
+          }),
+          payer: user.email ? { email: user.email } : undefined,
+          back_urls: {
+            success: checkoutUrl('success'),
+            pending: checkoutUrl('pending'),
+            failure: checkoutUrl('failure')
+          },
+          auto_return: 'approved'
+        }),
+        signal: AbortSignal.timeout(15_000)
+      });
+    } catch {
+      return jsonResponse({ error: 'Payment provider could not be reached.' }, 502, origin);
+    }
+    if (!preferenceResponse.ok) {
+      return jsonResponse({ error: 'Payment provider could not create checkout.' }, 502, origin);
+    }
+    let preference;
+    try {
+      preference = await preferenceResponse.json();
+    } catch {
+      return jsonResponse({ error: 'Payment provider returned an invalid response.' }, 502, origin);
+    }
+    if (
+      typeof preference.id !== 'string' ||
+      !isMercadoPagoUrl(preference.init_point) ||
+      (preference.sandbox_init_point != null && !isMercadoPagoUrl(preference.sandbox_init_point))
+    ) {
+      return jsonResponse({ error: 'Payment provider returned an invalid preference.' }, 502, origin);
+    }
+
+    const { error: updateOrderError } = await admin
+      .from('orders')
+      .update({ mp_preference_id: preference.id, updated_at: new Date().toISOString() })
+      .eq('id', savedOrderId)
+      .eq('user_id', user.id);
+    const { error: paymentError } = await admin
+      .from('payments')
+      .upsert({
+        order_id: savedOrderId,
+        provider: 'mercado_pago',
+        provider_reference: preference.id,
+        status: 'pending',
+        amount: totalAmount,
+        currency: 'COP',
+        idempotency_key: idempotencyKey,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'order_id,provider' });
+    const { error: attemptError } = await admin
+      .from('payment_attempts')
+      .upsert({
+        order_id: savedOrderId,
+        provider: 'mercado_pago',
+        provider_reference: preference.id,
+        status: 'pending',
+        amount: totalAmount,
+        currency: 'COP',
+        idempotency_key: idempotencyKey,
+        metadata: {}
+      }, { onConflict: 'order_id,provider,idempotency_key' });
+    if (updateOrderError || paymentError || attemptError) {
+      return jsonResponse({ error: 'Unable to save checkout preference.' }, 500, origin);
+    }
+    return jsonResponse({
+      orderId: savedOrderId,
+      provider: 'mercado_pago',
+      init_point: preference.init_point,
+      sandbox_init_point: preference.sandbox_init_point ?? null
+    }, 200, origin);
+  }
+
+  const stripeParams = new URLSearchParams({
+    mode: 'payment',
+    success_url: checkoutUrl('success'),
+    cancel_url: checkoutUrl('cancelled'),
+    'metadata[order_id]': savedOrderId,
+    'metadata[idempotency_key]': idempotencyKey,
+    'client_reference_id': savedOrderId
+  });
+  if (user.email) stripeParams.set('customer_email', user.email);
+  stripeParams.set('payment_intent_data[metadata][order_id]', savedOrderId);
+  stripeParams.set('payment_intent_data[metadata][idempotency_key]', idempotencyKey);
+  variants.forEach((variant, index) => {
+    const requested = requestedItems.find(item => item.variantId === variant.id);
+    stripeParams.set(`line_items[${index}][quantity]`, String(requested.quantity));
+    stripeParams.set(`line_items[${index}][price_data][currency]`, 'cop');
+    stripeParams.set(`line_items[${index}][price_data][unit_amount]`, String(Math.round(Number(variant.price))));
+    stripeParams.set(`line_items[${index}][price_data][product_data][name]`, `${variant.products.name} - ${variant.name}`);
+  });
+
+  let stripeResponse;
   try {
-    preferenceResponse = await fetch('https://api.mercadopago.com/checkout/preferences', {
+    stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${mpAccessToken}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${stripeSecretKey}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Idempotency-Key': idempotencyKey
       },
-      body: JSON.stringify({
-        external_reference: savedOrderId,
-        items: variants.map(variant => {
-          const requested = requestedItems.find(item => item.variantId === variant.id);
-          return {
-            id: variant.id,
-            title: `${variant.products.name} - ${variant.name}`,
-            quantity: requested.quantity,
-            currency_id: variant.currency,
-            unit_price: Number(variant.price)
-          };
-        }),
-        payer: user.email ? { email: user.email } : undefined,
-        back_urls: {
-          success: new URL('/checkout?status=success', siteUrl).toString(),
-          pending: new URL('/checkout?status=pending', siteUrl).toString(),
-          failure: new URL('/checkout?status=failure', siteUrl).toString()
-        },
-        auto_return: 'approved'
-      }),
+      body: stripeParams,
       signal: AbortSignal.timeout(15_000)
     });
   } catch {
     return jsonResponse({ error: 'Payment provider could not be reached.' }, 502, origin);
   }
-
-  if (!preferenceResponse.ok) {
+  if (!stripeResponse.ok) {
     return jsonResponse({ error: 'Payment provider could not create checkout.' }, 502, origin);
   }
-
-  let preference;
+  let session;
   try {
-    preference = await preferenceResponse.json();
+    session = await stripeResponse.json();
   } catch {
     return jsonResponse({ error: 'Payment provider returned an invalid response.' }, 502, origin);
   }
-
-  if (
-    typeof preference.id !== 'string' ||
-    !isMercadoPagoUrl(preference.init_point) ||
-    (preference.sandbox_init_point != null && !isMercadoPagoUrl(preference.sandbox_init_point))
-  ) {
-    return jsonResponse({ error: 'Payment provider returned an invalid preference.' }, 502, origin);
+  if (typeof session.id !== 'string' || !isStripeUrl(session.url)) {
+    return jsonResponse({ error: 'Payment provider returned an invalid checkout session.' }, 502, origin);
   }
 
   const { error: updateOrderError } = await admin
     .from('orders')
-    .update({ mp_preference_id: preference.id, updated_at: new Date().toISOString() })
+    .update({
+      stripe_checkout_session_id: session.id,
+      updated_at: new Date().toISOString()
+    })
     .eq('id', savedOrderId)
     .eq('user_id', user.id);
   const { error: paymentError } = await admin
     .from('payments')
     .upsert({
       order_id: savedOrderId,
-      provider: 'mercado_pago',
-      provider_reference: preference.id,
+      provider: 'stripe',
+      provider_reference: session.id,
       status: 'pending',
-      amount: totalAmount
+      amount: totalAmount,
+      currency: 'COP',
+      idempotency_key: idempotencyKey,
+      updated_at: new Date().toISOString()
     }, { onConflict: 'order_id,provider' });
-
-  if (updateOrderError || paymentError) {
-    return jsonResponse({ error: 'Unable to save checkout preference.' }, 500, origin);
+  const { error: attemptError } = await admin
+    .from('payment_attempts')
+    .upsert({
+      order_id: savedOrderId,
+      provider: 'stripe',
+      provider_reference: session.id,
+      status: 'pending',
+      amount: totalAmount,
+      currency: 'COP',
+      idempotency_key: idempotencyKey,
+      metadata: {}
+    }, { onConflict: 'order_id,provider,idempotency_key' });
+  if (updateOrderError || paymentError || attemptError) {
+    return jsonResponse({ error: 'Unable to save checkout session.' }, 500, origin);
   }
-
   return jsonResponse({
     orderId: savedOrderId,
-    init_point: preference.init_point,
-    sandbox_init_point: preference.sandbox_init_point ?? null
+    provider: 'stripe',
+    url: session.url,
+    sessionId: session.id
   }, 200, origin);
 });

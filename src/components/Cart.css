@@ -27,14 +27,19 @@
   border-left: 1px solid var(--border-color);
   z-index: 1001;
   transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
+  display: none;
   flex-direction: column;
   box-shadow: -20px 0 50px rgba(0,0,0,0.6);
   border-radius: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .cart-sidebar.open {
   right: 0;
+  display: flex;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .cart-header {

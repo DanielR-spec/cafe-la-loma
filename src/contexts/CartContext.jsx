@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { normalizeCartItems } from './cartUtils';
+import { addCartItem, normalizeCartItems } from './cartUtils';
 
 const CartContext = createContext();
 
@@ -29,25 +29,7 @@ export const CartProvider = ({ children }) => {
   }, [cartItems]);
 
   const addToCart = (product) => {
-    setCartItems(prev => {
-      const id = product.id || product.prodId || product.nombre || product.url;
-      if (!id) return prev;
-      const existing = prev.find(item => item.id === id);
-
-      if (existing) {
-        return prev.map(item =>
-          item.id === id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-
-      // Compute the price using the same logic as ProductCard
-      const priceSource = product.pCombo || product.pAntes || '0';
-      const numStr = typeof priceSource === 'string' ? priceSource.replace(/[^0-9]/g, '') : priceSource.toString();
-      const basePrice = parseInt(numStr, 10) || 0;
-      const price = basePrice;
-
-      return [...prev, { ...product, id, price, quantity: 1 }];
-    });
+    setCartItems(prev => addCartItem(prev, product));
     setIsCartOpen(true);
   };
 
@@ -61,7 +43,7 @@ export const CartProvider = ({ children }) => {
       removeFromCart(id);
       return;
     }
-    setCartItems(prev => prev.map(item => item.id === id ? { ...item, quantity: nextQuantity } : item));
+    setCartItems(prev => prev.map(item => item.id === id ? { ...item, quantity: Math.min(nextQuantity, 20) } : item));
   };
 
   const toggleCart = () => setIsCartOpen(!isCartOpen);

@@ -4,21 +4,22 @@
 
 **Café La Loma** is a React and Vite storefront for Colombian coffee, brewing equipment, and accessories. The repository is being extended from a static catalog into a Supabase-backed marketplace; the live commerce flow is not yet production-ready.
 
-- **Live website:** <https://danielr-spec.github.io/cafe-la-loma/>
+- **Live website:** <https://cafelaloma.co/>
 - **Repository:** <https://github.com/DanielR-spec/cafe-la-loma>
 
-> The live site still serves the previously deployed static version until the uncommitted marketplace changes are published.
+> The current live site is still the earlier static storefront. The marketplace changes in this worktree have not yet been published.
 
 ## Current capabilities and limitations
 
 - The storefront can display its local sample catalog or replace it with published products from Supabase. If the remote catalog is empty or unavailable, the local selection remains visible.
 - Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
 - Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
-- The checkout Edge Function creates a Mercado Pago preference server-side. The payment webhook verifies provider signatures, checks payment amount/currency against the order, and stores no provider payload in customer-readable payment metadata.
+- The checkout Edge Function creates Mercado Pago preferences or Stripe Checkout sessions server-side and records a separate payment attempt for each provider/session. Provider redirects are never treated as payment confirmation.
+- The payment webhooks verify provider signatures, retrieve payment objects independently, check amount/currency against the order, deduplicate events, and apply state guards before changing an order.
 - Order tracking calls the Supabase tracking-code lookup function.
 - There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
 - The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
-- The Supabase database currently has schema but no approved live catalog or inventory. Edge Functions have not been deployed, and Mercado Pago credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
+- The Supabase database has the initial marketplace schema but no approved live catalog or inventory. Payment migration `002_payment_provider_attempts.sql` is not applied remotely yet. Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
 
 ## Technology Stack
 
@@ -65,6 +66,8 @@ Run these from the repository folder:
 
 See [docs/DRIVE_SYNC.md](docs/DRIVE_SYNC.md) for the Google Sheets/Drive catalog sync setup, schema, and safe apply procedure.
 
+See [docs/CATALOG_OPERATIONS.md](docs/CATALOG_OPERATIONS.md) for the database architecture, source-of-truth decisions, catalog field ownership, and administrator workflows.
+
 ## Project Structure
 
 ```text
@@ -83,19 +86,19 @@ See [docs/DRIVE_SYNC.md](docs/DRIVE_SYNC.md) for the Google Sheets/Drive catalog
 │   └── main.jsx                  # React application entry point
 ├── supabase/
 │   ├── migrations/               # Marketplace schema and row-level security
-│   └── functions/                # Checkout and Mercado Pago webhook
+│   └── functions/                # Checkout and payment-provider webhooks
 ├── scripts/                      # Drive catalog validation/import
 ├── docs/                         # Integration and operating guides
 ├── test/                         # Node.js unit tests
 ├── index.html                    # HTML entry point and page metadata
 ├── package.json                  # Dependencies and npm scripts
 ├── package-lock.json             # Locked npm dependency versions
-└── vite.config.js                # Vite configuration and GitHub Pages base path
+└── vite.config.js                # Vite configuration and custom-domain root path
 ```
 
 ## Deployment
 
-The site is published at <https://danielr-spec.github.io/cafe-la-loma/>. Vite sets `base` to `/cafe-la-loma/`, which makes built asset URLs work under the repository's GitHub Pages project path.
+The site is published at <https://cafelaloma.co/> using a GitHub Pages custom domain. Vite builds assets from `/`; `public/CNAME` preserves the domain during deployments. The GitHub Pages project URL redirects to the custom domain.
 
 The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci`, lint, and the production build, uploads `dist/`, and deploys it with GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
 
@@ -114,20 +117,17 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 
 ## Payments and Integrations
 
-- Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://danielr-spec.github.io`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
-- Deploy `create-preference` and `payment-webhook` only after Mercado Pago credentials and the webhook URL are configured. The functions rely on the Supabase Edge Function runtime's `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` variables.
-- The Supabase Auth Site URL is configured to the GitHub Pages storefront. Add other callback URLs only when the corresponding domain is controlled and needed.
+- Apply `supabase/migrations/002_payment_provider_attempts.sql` to Supabase before deploying the updated payment functions; it adds provider support, payment-attempt history, and webhook idempotency storage.
+- Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://cafelaloma.co`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
+- For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Supabase Function secrets. Set `VITE_PAYMENT_PROVIDERS=mercado_pago,stripe` only after the server credentials and a Stripe account are ready. A publishable key is not required by the hosted Checkout Sessions implementation.
+- Deploy `create-preference`, `payment-webhook`, and `stripe-webhook` only after the relevant credentials and HTTPS webhook endpoints are configured. Register Mercado Pago webhook events and Stripe `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, and `charge.refunded` with each provider.
+- Set optional `CHECKOUT_BASE_PATH=/cafe-la-loma/` only if the legacy GitHub Pages project URL is used directly; the custom domain uses `/`.
+- The current public code does not establish that Stripe onboarding is available for any Colombian legal structure. Keep Stripe disabled unless the owner verifies eligibility and activates the account.
+- The Supabase Auth Site URL still targets the legacy GitHub Pages URL. Before testing email confirmations on the custom domain, update it to `https://cafelaloma.co/` and allowlist that callback URL. The dashboard update remains pending.
 - Product records, prices, variants, and inventory must be reviewed and entered before checkout can be exercised. The Drive importer currently produces a local snapshot only; it does not seed Supabase.
 - Google Fonts and Unsplash remain external asset sources. Replace sample product content and image references with approved business catalog data before public commerce launch.
 
 Never expose the service-role key, database password, Mercado Pago access token, or webhook secret in frontend code, GitHub variables, or chat. Use Supabase Function secrets for server-side credentials.
-
-## Social Media and Marketing
-
-- [Brand strategy](docs/social-media-brand-strategy.md)
-- [30-day content calendar](docs/social-media-content-calendar.csv)
-- [Implementation report](docs/social-media-implementation-report.md)
-- [Reusable social assets](docs/social-assets/)
 
 ## Contributing
 

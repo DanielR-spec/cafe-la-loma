@@ -7,7 +7,7 @@ import { supabaseConfig } from '../lib/supabaseClient';
 import './Home.css';
 
 const products = [
-  { id: 'loma-house', nombre: 'La Loma · Café de la casa', categoria: 'Café de origen', pAntes: 52000, pCombo: 46000, img: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=85', description: 'Nuestro blend insignia: dulce, equilibrado y perfecto para todos los días.', notes: 'Chocolate · panela · naranja', weight: '340 g', roast: 'Tueste medio', isSuperDeal: true },
+  { id: 'loma-house', nombre: 'La Loma · Café de la casa', categoria: 'Café de origen', pAntes: 52000, pCombo: 46000, img: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=85', description: 'Nuestro blend insignia: dulce, equilibrado y perfecto para todos los días.', notes: 'Chocolate · panela · naranja', weight: '340 g', roast: 'Tueste medio', isSuperDeal: true, isLocalCatalog: true },
   { id: 'huila', nombre: 'Huila · Finca El Mirador', categoria: 'Café de origen', pAntes: 58000, pCombo: 54000, img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85', description: 'Café de altura cultivado con paciencia en las montañas del Huila.', notes: 'Caramelo · frutos rojos · miel', weight: '340 g', roast: 'Tueste medio', isTrending: true },
   { id: 'nariño', nombre: 'Nariño · La montaña', categoria: 'Café de origen', pAntes: 62000, pCombo: 58000, img: 'https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=900&q=85', description: 'Un microlote expresivo, cultivado en suelos volcánicos del sur.', notes: 'Cítricos · jazmín · panela', weight: '340 g', roast: 'Tueste claro' },
   { id: 'descafeinado', nombre: 'Descafeinado · Noche tranquila', categoria: 'Café de origen', pAntes: 56000, pCombo: 51000, img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=85', description: 'Todo el sabor del café colombiano, con menos cafeína.', notes: 'Cacao · almendra · azúcar morena', weight: '340 g', roast: 'Tueste medio' },
@@ -24,7 +24,7 @@ const Home = () => {
   const tab = searchParams.get('tab') || 'categories';
   const category = searchParams.get('category') || 'Todo';
   const [searchText, setSearchText] = useState('');
-  const [catalog, setCatalog] = useState(products);
+  const [catalog, setCatalog] = useState(products.map(product => ({ ...product, isLocalCatalog: true })));
   const [catalogLoading, setCatalogLoading] = useState(supabaseConfig.configured);
   const [catalogError, setCatalogError] = useState('');
 

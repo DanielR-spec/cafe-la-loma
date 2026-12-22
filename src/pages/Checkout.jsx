@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
-import { supabase, supabaseConfig } from '../lib/supabaseClient';
+import { supabase, supabaseConfig, paymentProviders } from '../lib/supabaseClient';
 import './Checkout.css';
 
 const money = value => `$ ${Math.round(value).toLocaleString('es-CO')}`;
@@ -12,6 +12,7 @@ const Checkout = () => {
   const { user, loading } = useAuth();
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [provider, setProvider] = useState(paymentProviders.mercadoPago ? 'mercado_pago' : 'stripe');
 
   const startCheckout = async () => {
     if (!supabase || !user) return;
@@ -24,10 +25,13 @@ const Checkout = () => {
     }));
 
     try {
-      const { data, error } = await supabase.functions.invoke('create-preference', { body: { items } });
+      const { data, error } = await supabase.functions.invoke('create-preference', {
+        body: { items, provider }
+      });
       if (error) throw error;
-      if (!data?.init_point) throw new Error('El proveedor de pago no devolvió una URL segura.');
-      window.location.assign(data.init_point);
+      const redirectUrl = provider === 'stripe' ? data?.url : data?.init_point;
+      if (!redirectUrl) throw new Error('El proveedor de pago no devolvió una URL segura.');
+      window.location.assign(redirectUrl);
     } catch (error) {
       setCheckoutError(error.message || 'No fue posible iniciar el pago.');
     } finally {
@@ -49,7 +53,7 @@ const Checkout = () => {
         <h2 className="checkout-title">Finaliza tu pedido</h2>
         {!supabaseConfig.configured ? (
           <>
-            <p>La tienda en línea todavía necesita Supabase y Mercado Pago configurados en el servidor.</p>
+            <p>La tienda en línea todavía necesita Supabase y un proveedor de pago configurados en el servidor.</p>
             <p className="payment-status">No se ha realizado ningún cobro. Tus productos siguen guardados en este navegador.</p>
           </>
         ) : loading ? (
@@ -61,9 +65,22 @@ const Checkout = () => {
           </>
         ) : (
           <>
-            <p>Serás redirigido a Mercado Pago para completar el pago de forma segura.</p>
+            <fieldset className="payment-provider-options">
+              <legend>Método de pago</legend>
+              <label>
+                <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
+                <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
+              </label>
+              {paymentProviders.stripe && (
+                <label>
+                  <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
+                  <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
+                </label>
+              )}
+            </fieldset>
+            <p>Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
             <button className="checkout-btn" type="button" onClick={startCheckout} disabled={!cartItems.length || checkoutLoading}>
-              {checkoutLoading ? 'Preparando pago...' : 'Pagar con Mercado Pago'}
+              {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
             </button>
             {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
           </>
