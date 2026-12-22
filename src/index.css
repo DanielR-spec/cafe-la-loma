@@ -1,6 +1,224 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-:root{font-family:'DM Sans',sans-serif;color:#30251f;background:#f7f3ec;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--bg-primary:#f7f3ec;--bg-secondary:#eee7dc;--bg-tertiary:#e5dacb;--text-primary:#30251f;--text-secondary:#766b60;--text-tertiary:#a3988b;--accent-color:#a04e32;--accent-hover:#783923;--accent-primary:#a04e32;--accent-glow:rgba(160,78,50,.2);--border-color:rgba(65,45,31,.12);--border-hover:rgba(65,45,31,.28);--card-bg:#fffdf9;--card-shadow:0 12px 34px rgba(63,43,28,.08);--card-backdrop:blur(10px);--transition-fast:.2s ease;--transition-normal:.3s ease;color-scheme:light}
-*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg-primary);color:var(--text-primary);line-height:1.6;min-width:320px;min-height:100vh}button,input{font:inherit}button{cursor:pointer}a{color:var(--accent-color);text-decoration:none;transition:color var(--transition-fast)}a:hover{color:var(--accent-hover)}h1,h2,h3,h4{line-height:1.18}h1,h2,.home-title,.checkout-title{font-family:'Playfair Display',Georgia,serif}.page-container{max-width:1240px;margin:0 auto;padding:0 36px}.glass-panel{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;box-shadow:var(--card-shadow)}.text-gradient{color:#713c28}.accent-gradient{color:#a04e32}.eyebrow{display:inline-block;color:#a04e32;font-size:.68rem;font-weight:700;letter-spacing:.17em}.button-primary,.checkout-btn{background:#743d29;color:#fff;border:0;border-radius:999px;padding:13px 22px;font-weight:600}.button-primary:hover,.checkout-btn:hover{background:#4d2a1d;color:#fff}
-::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#eee7dc}::-webkit-scrollbar-thumb{background:#cbb9a6;border-radius:4px}::selection{background:#d8b9a2;color:#30251f}
-@media(max-width:700px){.page-container{padding-left:20px;padding-right:20px}}
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #30251f;
+  background: #f7f3ec;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+
+  --bg-primary: #f7f3ec;
+  --bg-secondary: #eee7dc;
+  --bg-tertiary: #e5dacb;
+  --surface: #fffdf9;
+  --card-bg: var(--surface);
+  --text-primary: #30251f;
+  --text-secondary: #766b60;
+  --text-tertiary: #796d62;
+  --accent-color: #82442d;
+  --accent-primary: var(--accent-color);
+  --accent-hover: #633522;
+  --accent-glow: rgba(130, 68, 45, .18);
+  --border-color: rgba(65, 45, 31, .14);
+  --border-hover: rgba(65, 45, 31, .28);
+  --success: #356b4c;
+  --warning: #946019;
+  --error: #a34032;
+  --card-shadow: 0 12px 34px rgba(63, 43, 28, .07);
+  --card-backdrop: blur(10px);
+
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --transition-fast: .2s ease;
+  --transition-normal: .3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent-glow);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  color: var(--text-primary);
+}
+
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.form-input:focus {
+  border-color: var(--accent-color);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-input:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.18;
+}
+
+h1,
+h2,
+.home-title,
+.checkout-title {
+  font-family: var(--font-display);
+}
+
+.page-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 36px;
+}
+
+.glass-panel {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.text-gradient,
+.accent-gradient {
+  color: var(--accent-color);
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--accent-color);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.button-primary,
+.checkout-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: #743d29;
+  color: #fff;
+  padding: 13px 22px;
+  font-weight: 600;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.button-primary:hover,
+.checkout-btn:hover {
+  background: var(--accent-hover);
+  color: #fff;
+}
+
+::selection {
+  background: #d8b9a2;
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #cbb9a6;
+}
+
+@media (max-width: 700px) {
+  .page-container {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

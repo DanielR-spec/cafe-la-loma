@@ -22,7 +22,7 @@ const getProductName = (product) => {
 };
 
 const Cart = () => {
-  const { cartItems, isCartOpen, toggleCart, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
+  const { cartItems, isCartOpen, toggleCart, removeFromCart, updateQuantity, cartTotal } = useCart();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,7 +48,7 @@ const Cart = () => {
       >
         <div className="cart-header">
           <h2>Tu Carrito</h2>
-          <button onClick={toggleCart} className="close-btn" aria-label="Close cart">
+          <button type="button" onClick={toggleCart} className="close-btn" aria-label="Cerrar carrito">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -61,8 +61,6 @@ const Cart = () => {
             <div className="empty-cart">
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
-                onClick={clearCart}
-                title="Vaciar carrito"
                 width="64" 
                 height="64" 
                 viewBox="0 0 24 24" 
@@ -88,12 +86,12 @@ const Cart = () => {
                     <h4 className="cart-item-name">{getProductName(item)}</h4>
                     <span className="cart-item-price">{formatPrice(item.price)}</span>
                     <div className="quantity-controls">
-                      <button className="quantity-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease quantity">-</button>
+                      <button type="button" className="quantity-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`Reducir cantidad de ${getProductName(item)}`}>-</button>
                       <span className="quantity-value">{item.quantity}</span>
-                      <button className="quantity-btn" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase quantity">+</button>
+                      <button type="button" className="quantity-btn" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Aumentar cantidad de ${getProductName(item)}`}>+</button>
                     </div>
                   </div>
-                  <button onClick={() => removeFromCart(item.id)} className="remove-btn" aria-label="Remove item">
+                  <button type="button" onClick={() => removeFromCart(item.id)} className="remove-btn" aria-label={`Quitar ${getProductName(item)} del carrito`}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="3 6 5 6 21 6"></polyline>
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>

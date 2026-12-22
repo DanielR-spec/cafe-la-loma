@@ -4,19 +4,14 @@ import ProductCard from './ProductCard';
 const ProductGrid = ({ products }) => {
   if (!products || products.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-tertiary)' }}>
-        <p>No se encontraron productos.</p>
+      <div className="product-grid-empty">
+        <p role="status">No se encontraron productos.</p>
       </div>
     );
   }
 
   return (
-    <div style={{ 
-      display: 'grid', 
-      gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', 
-      gap: '2rem',
-      padding: '2rem 0'
-    }}>
+    <div className="product-grid">
       {products.map(product => (
         product.isPreview ? (
           <article className="catalog-preview glass-panel" key={product.id}>
@@ -25,7 +20,7 @@ const ProductGrid = ({ products }) => {
             <p>{product.description}</p>
             <p className="catalog-preview-status">{product.previewStatus}</p>
           </article>
-        ) : <ProductCard key={product.id} product={product} />
+        ) : <ProductCard key={product.variantId || product.id || product.slug} product={product} />
       ))}
     </div>
   );

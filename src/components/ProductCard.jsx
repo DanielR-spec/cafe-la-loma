@@ -1,6 +1,6 @@
 import React from 'react';
 import { useCart } from '../contexts/CartContext';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import './ProductCard.css';
 
 const getProductName = (product) => {
@@ -38,7 +38,6 @@ const formatAndInflatePrice = (price) => {
 const ProductCard = ({ product }) => {
   const name = getProductName(product);
   const { addToCart } = useCart();
-  const navigate = useNavigate();
 
   const cleanPrice = (val) => {
     if (!val) return 0;
@@ -67,10 +66,10 @@ const ProductCard = ({ product }) => {
   return (
     <>
       <div className="product-card glass-panel">
-        <div
+        <Link
           className="product-image-container"
-          onClick={() => navigate(`/product/${product.slug || product.id}`)}
-          style={{ cursor: 'pointer' }}
+          to={`/product/${product.slug || product.id}`}
+          aria-label={`Ver detalles de ${computedName}`}
         >
           {product.img ? (
             <img src={product.img} alt={computedName} className="product-image" loading="lazy" />
@@ -87,10 +86,25 @@ const ProductCard = ({ product }) => {
               📈 TENDENCIA
             </div>
           ) : null}
-        </div>
+        </Link>
 
         <div className="product-info">
           <h3 className="product-name">{computedName}</h3>
+
+          {Array.isArray(product.variations) && product.variations.length > 1 && (
+            <div className="product-options">
+              <span>{product.variations.length} presentaciones</span>
+              {[...new Set(product.variations.map(item => item.size).filter(Boolean))].map(size => (
+                <span key={size}>{size}</span>
+              ))}
+            </div>
+          )}
+
+          {Array.isArray(product.variations) && product.variations.some(item => item.stock) && (
+            <p className="product-stock">
+              {product.variations.some(item => item.stock <= 20) ? 'Disponible · stock limitado' : 'Disponible · stock estimado'}
+            </p>
+          )}
 
           <div className="product-footer">
             <div className="price-container">

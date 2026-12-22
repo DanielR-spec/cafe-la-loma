@@ -88,33 +88,30 @@ const ProductModal = ({ product, onClose }) => {
             </div>
 
             {product.variations && product.variations.length > 1 && (
-              <div className="product-variations" style={{ marginTop: '1rem', marginBottom: '1.5rem' }}>
-                <h3 style={{ fontSize: '0.9rem', marginBottom: '0.75rem', color: 'var(--text-secondary)' }}>Selecciona una opción:</h3>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div className="product-variations">
+                <h3>Selecciona una presentación:</h3>
+                <div className="variation-options">
                   {product.variations.map((v, idx) => {
-                    const label = v.size || v.name || `Opción ${idx + 1}`;
+                    const label = v.size
+                      ? `${v.name || 'Presentación'} · ${v.size}`
+                      : v.name || `Opción ${idx + 1}`;
                     const isSelected = selectedVariation === v;
                     return (
                       <button
                         key={idx}
                         onClick={() => setSelectedVariation(v)}
-                        style={{
-                          padding: '0.5rem 1rem',
-                          borderRadius: '8px',
-                          border: isSelected ? '1px solid var(--accent-primary)' : '1px solid rgba(255,255,255,0.1)',
-                          background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255,255,255,0.05)',
-                          color: isSelected ? 'var(--accent-primary)' : 'white',
-                          cursor: 'pointer',
-                          fontSize: '0.9rem',
-                          fontWeight: isSelected ? 'bold' : 'normal',
-                          transition: 'all 0.2s ease'
-                        }}
+                        className={`variation-option ${isSelected ? 'active' : ''}`}
+                        aria-pressed={isSelected}
+                        type="button"
                       >
                         {label}
                       </button>
                     )
                   })}
                 </div>
+                {selectedVariation?.stock && (
+                  <p className="variation-stock">Disponibilidad estimada: {selectedVariation.stock} unidades</p>
+                )}
               </div>
             )}
 

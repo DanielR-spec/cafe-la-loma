@@ -63,6 +63,10 @@ const Home = () => {
 
   const categories = ['Todo', ...new Set(catalog.map(product => product.categoria))];
   const selectedProduct = catalog.find(product => !product.isPreview && product.id === productId);
+  const scrollToCatalog = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('catalogo')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
   const visibleProducts = useMemo(() => catalog.filter(product => {
     const matchesTab = tab === 'deals'
       ? product.isSuperDeal || product.isTrending
@@ -82,7 +86,7 @@ const Home = () => {
           <span className="eyebrow">CAFÉ COLOMBIANO · HECHO CON ORIGEN</span>
           <h2>Hay lugares que<br /><em>se sienten como casa.</em></h2>
           <p>Café de nuestras montañas, listo para acompañar tus mejores momentos.</p>
-          <button className="hero-cta" onClick={() => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' })}>Descubre nuestros cafés <span>↘</span></button>
+          <button className="hero-cta" onClick={scrollToCatalog}>Descubre nuestros cafés <span>↘</span></button>
         </div>
         <div className="hero-note"><span>DESDE LAS MONTAÑAS DE COLOMBIA</span><strong>Una buena taza<br />cambia el día.</strong></div>
       </section>

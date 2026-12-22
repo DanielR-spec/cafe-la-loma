@@ -83,6 +83,7 @@ const Tracking = () => {
               type="text"
               className="form-input"
               style={{ textAlign: 'center', fontSize: '1.2rem', padding: '1rem', letterSpacing: '1px' }}
+              aria-label="Código de seguimiento"
               placeholder="Ej: TEST-1234... o ORD-..."
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
@@ -112,7 +113,7 @@ const Tracking = () => {
         <div className="glass-panel error-card">
           <div className="error-icon">⚠️</div>
           <h2 className="error-title">¡Ups!</h2>
-          <p>{error}</p>
+          <p role="alert">{error}</p>
           <Link to="/" className="back-btn">Volver a la Tienda</Link>
         </div>
       </div>
@@ -129,7 +130,7 @@ const Tracking = () => {
     <main className="page-container tracking-container animate-fade-in">
       <div className="tracking-content glass-panel">
         <div className="tracking-header">
-          <div className="status-badge" data-status={order.status}>
+          <div className="status-badge" data-status={order.status} role="status">
             {statusMap[order.status] || order.status}
           </div>
           <h1 className="tracking-title">Pedido #{order.id?.slice(0, 8).toUpperCase()}</h1>

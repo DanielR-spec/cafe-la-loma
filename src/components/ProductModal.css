@@ -1,2 +1,175 @@
-.modal-overlay{position:fixed;inset:0;z-index:1200;background:rgba(35,25,18,.68);display:grid;place-items:center;padding:20px}.modal-content{position:relative;width:min(900px,100%);max-height:90vh;overflow:auto;background:#fffdf9;border-radius:18px;box-shadow:0 25px 90px #1f1712aa}.modal-layout{display:grid;grid-template-columns:1fr 1fr}.modal-image-container{min-height:460px;background:#e8ded0}.modal-image{width:100%;height:100%;min-height:460px;object-fit:cover}.modal-info{padding:45px 38px}.modal-close-btn{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;border-radius:50%;background:#fffdf9;color:#38281f;font-size:1.6rem}.modal-title{font:600 2rem 'Playfair Display',serif;margin:4px 30px 15px 0}.modal-price-before{color:#928679;text-decoration:line-through}.modal-price-current{font-size:1.35rem;color:#743d29;font-weight:700;margin:8px 0 24px}.modal-description{color:#73675c}.modal-description h3{font:600 1.05rem 'Playfair Display',serif;color:#30251f;margin-bottom:8px}.modal-description ul{margin:15px 0 0 20px}.modal-description li{padding:3px 0}.modal-add-btn{margin-top:25px;background:#743d29;color:white;border-radius:99px;padding:13px 22px;font-weight:700}.modal-add-btn:disabled{opacity:.5}@media(max-width:650px){.modal-layout{grid-template-columns:1fr}.modal-image-container,.modal-image{min-height:250px;height:250px}.modal-info{padding:25px}.modal-title{font-size:1.65rem}}
-.modal-image-placeholder{display:grid;place-items:center;min-height:460px;color:#73675c;font-size:.85rem}@media(max-width:650px){.modal-image-placeholder{min-height:250px}}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  background: rgba(35, 25, 18, .68);
+}
+
+.modal-content {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 25px 90px rgba(31, 23, 18, .67);
+}
+
+.modal-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.modal-image-container {
+  min-height: 460px;
+  background: #e8ded0;
+}
+
+.modal-image {
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+  object-fit: cover;
+}
+
+.modal-image-placeholder {
+  display: grid;
+  min-height: 460px;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: .85rem;
+}
+
+.modal-info {
+  padding: 45px 38px;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 1.6rem;
+}
+
+.modal-title {
+  margin: 4px 30px 15px 0;
+  font: 600 2rem var(--font-display);
+}
+
+.modal-price-before {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.modal-price-current {
+  margin: 8px 0 24px;
+  color: #743d29;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.modal-description {
+  color: #73675c;
+}
+
+.modal-description h3 {
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font: 600 1.05rem var(--font-display);
+}
+
+.modal-description ul {
+  margin: 15px 0 0 20px;
+}
+
+.modal-description li {
+  padding: 3px 0;
+}
+
+.product-variations {
+  margin: 1rem 0 1.5rem;
+}
+
+.product-variations h3 {
+  margin-bottom: .75rem;
+  color: var(--text-secondary);
+  font: 700 .82rem var(--font-body);
+}
+
+.variation-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.variation-option {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid #d8cbbd;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.variation-option:hover {
+  border-color: #743d29;
+}
+
+.variation-option.active {
+  border-color: #743d29;
+  background: #743d29;
+  color: #fff;
+}
+
+.variation-stock {
+  margin-top: .65rem;
+  color: #743d29;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.modal-add-btn {
+  min-height: 44px;
+  margin-top: 25px;
+  padding: 13px 22px;
+  border-radius: var(--radius-pill);
+  background: #743d29;
+  color: #fff;
+  font-weight: 700;
+}
+
+.modal-add-btn:disabled {
+  opacity: .5;
+}
+
+@media (max-width: 650px) {
+  .modal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-image-container,
+  .modal-image,
+  .modal-image-placeholder {
+    height: 250px;
+    min-height: 250px;
+  }
+
+  .modal-info {
+    padding: 25px;
+  }
+
+  .modal-title {
+    font-size: 1.65rem;
+  }
+}
