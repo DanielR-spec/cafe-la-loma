@@ -7,7 +7,7 @@
 - **Live website:** <https://cafelaloma.co/>
 - **Repository:** <https://github.com/DanielR-spec/cafe-la-loma>
 
-> The current live site is still the earlier static storefront. The marketplace changes in this worktree have not yet been published.
+> The marketplace storefront is deployed. The live catalog, checkout providers, and order workflows are not production-ready until the remaining Supabase setup and end-to-end checks are complete.
 
 ## Current capabilities and limitations
 
@@ -102,7 +102,7 @@ The site is published at <https://cafelaloma.co/> using a GitHub Pages custom do
 
 The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci`, lint, and the production build, uploads `dist/`, and deploys it with GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
 
-The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from repository Actions variables. These public values are configured in the repository. The marketplace changes in the current worktree still need to be published before the live site uses them.
+The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from repository Actions variables. These public values are configured in the repository. The storefront changes are deployed; the payment migration and Edge Function changes still require separate Supabase setup and deployment.
 
 ## Environment Variables
 
