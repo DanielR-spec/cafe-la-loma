@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://danielr-spec.github.io/cafe-la-loma/sitemap.xml

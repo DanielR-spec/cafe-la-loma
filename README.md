@@ -56,6 +56,7 @@ Run these from the repository folder:
 | `npm run build` | Builds the production site into `dist/`. |
 | `npm run preview` | Serves the existing production build locally for a quick check. Run `npm run build` first. |
 | `npm run lint` | Runs ESLint across the project. |
+| `npm run check` | Runs lint and the production build together. |
 | `npm run predeploy` | Runs `npm run build`; this is the pre-deploy script configured in `package.json`. |
 | `npm run deploy` | Runs the legacy `gh-pages` deployment command. The current automatic deployment uses GitHub Actions instead. |
 

@@ -1,4 +1,6 @@
 import { HashRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Cart from './components/Cart';
 import Footer from './components/Footer';
@@ -9,11 +11,32 @@ import { CartProvider } from './contexts/CartContext';
 import './index.css';
 import './App.css';
 
+const titles = {
+  '/': 'Café La Loma — Café colombiano de origen',
+  '/checkout': 'Tu carrito — Café La Loma',
+  '/track': 'Rastrea tu pedido — Café La Loma'
+};
+
+function DocumentMeta() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const title = pathname.startsWith('/track')
+      ? 'Rastrea tu pedido — Café La Loma'
+      : titles[pathname] || 'Página no encontrada — Café La Loma';
+    document.title = title;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+
+  return null;
+}
+
 function App() {
   return (
     <CartProvider>
       <HashRouter>
         <div className="app">
+          <DocumentMeta />
           <Header />
           
           <Routes>
@@ -22,6 +45,16 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/track" element={<Tracking />} />
             <Route path="/track/:trackingCode" element={<Tracking />} />
+            <Route path="*" element={
+              <main className="page-container" style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+                <div className="glass-panel" style={{ padding: '3rem', maxWidth: '560px' }}>
+                  <span className="eyebrow">ERROR 404</span>
+                  <h1>Página no encontrada</h1>
+                  <p>El enlace no corresponde a una página disponible en Café La Loma.</p>
+                  <a className="checkout-btn" href="#/">Volver a la tienda</a>
+                </div>
+              </main>
+            } />
           </Routes>
           
           <Footer />
