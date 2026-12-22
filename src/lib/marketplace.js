@@ -11,7 +11,7 @@ export const fetchCatalog = async ({ categoryId, limit = 100 } = {}) => {
   const client = requireSupabase();
   let query = client
     .from('products')
-    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants(id, sku, name, price, currency)')
+    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants!inner(id, sku, name, price, currency)')
     .eq('is_published', true)
     .eq('product_variants.is_active', true)
     .order('name')
@@ -30,7 +30,7 @@ export const fetchProductBySlug = async slug => {
   const client = requireSupabase();
   const { data, error } = await client
     .from('products')
-    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants(id, sku, name, price, currency)')
+    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants!inner(id, sku, name, price, currency)')
     .eq('slug', slug.trim())
     .eq('is_published', true)
     .eq('product_variants.is_active', true)

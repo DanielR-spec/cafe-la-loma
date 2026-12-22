@@ -14,6 +14,7 @@
 - The storefront can display its local sample catalog or replace it with published products from Supabase. If the remote catalog is empty or unavailable, the local selection remains visible.
 - Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
 - Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
+- Account recovery and password-reset screens are implemented; the Supabase Auth Site URL and redirect allowlist must include the custom domain for reset links to work.
 - The checkout Edge Function creates Mercado Pago preferences or Stripe Checkout sessions server-side and records a separate payment attempt for each provider/session. Provider redirects are never treated as payment confirmation.
 - The payment webhooks verify provider signatures, retrieve payment objects independently, check amount/currency against the order, deduplicate events, and apply state guards before changing an order.
 - Order tracking calls the Supabase tracking-code lookup function.
@@ -98,7 +99,7 @@ See [docs/CATALOG_OPERATIONS.md](docs/CATALOG_OPERATIONS.md) for the database ar
 
 ## Deployment
 
-The site is published at <https://cafelaloma.co/> using a GitHub Pages custom domain. Vite builds assets from `/`; `public/CNAME` preserves the domain during deployments. The GitHub Pages project URL redirects to the custom domain.
+The site is published at <https://cafelaloma.co/> using a GitHub Pages custom domain. Vite builds assets from `/`; `public/CNAME` preserves the domain during deployments. `public/404.html` redirects direct paths to the app's hash routes. The GitHub Pages project URL redirects to the custom domain.
 
 The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci`, lint, and the production build, uploads `dist/`, and deploys it with GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
 

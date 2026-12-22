@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useAuth } from './contexts/AuthContext';
 import Header from './components/Header';
 import Cart from './components/Cart';
 import Footer from './components/Footer';
@@ -34,38 +35,45 @@ function DocumentMeta() {
   return null;
 }
 
+function RoutedApp() {
+  const { passwordRecovery } = useAuth();
+  if (passwordRecovery) return <Account />;
+
+  return (
+    <HashRouter>
+      <div className="app">
+        <DocumentMeta />
+        <Header />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/product/:id" element={<Home />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/track" element={<Tracking />} />
+          <Route path="/track/:trackingCode" element={<Tracking />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="*" element={
+            <main className="page-container" style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+              <div className="glass-panel" style={{ padding: '3rem', maxWidth: '560px' }}>
+                <span className="eyebrow">ERROR 404</span>
+                <h1>Página no encontrada</h1>
+                <p>El enlace no corresponde a una página disponible en Café La Loma.</p>
+                <a className="checkout-btn" href="#/">Volver a la tienda</a>
+              </div>
+            </main>
+          } />
+        </Routes>
+        <Footer />
+        <Cart />
+      </div>
+    </HashRouter>
+  );
+}
+
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <HashRouter>
-          <div className="app">
-            <DocumentMeta />
-            <Header />
-          
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/product/:id" element={<Home />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/track" element={<Tracking />} />
-              <Route path="/track/:trackingCode" element={<Tracking />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="*" element={
-              <main className="page-container" style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
-                <div className="glass-panel" style={{ padding: '3rem', maxWidth: '560px' }}>
-                  <span className="eyebrow">ERROR 404</span>
-                  <h1>Página no encontrada</h1>
-                  <p>El enlace no corresponde a una página disponible en Café La Loma.</p>
-                  <a className="checkout-btn" href="#/">Volver a la tienda</a>
-                </div>
-              </main>
-              } />
-            </Routes>
-          
-            <Footer />
-            <Cart />
-          </div>
-        </HashRouter>
+        <RoutedApp />
       </CartProvider>
     </AuthProvider>
   );

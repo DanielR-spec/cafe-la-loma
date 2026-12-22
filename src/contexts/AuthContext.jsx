@@ -9,17 +9,27 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(supabaseConfig.configured);
+  const [authError, setAuthError] = useState('');
+  const [passwordRecovery, setPasswordRecovery] = useState(() =>
+    new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
+  );
 
   useEffect(() => {
     if (!supabase) return undefined;
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
       setSession(data.session);
+    }).catch(error => {
+      setAuthError(error.message || 'No fue posible verificar la sesión.');
+    }).finally(() => {
       setLoading(false);
     });
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      setAuthError('');
       setLoading(false);
     });
 
@@ -40,13 +50,47 @@ export const AuthProvider = ({ children }) => {
     });
   };
 
+  const resetPassword = async email => {
+    if (!supabase) throw new Error(`Supabase is not configured. Set ${supabaseConfig.missingVariables.join(', ')}.`);
+    return supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+  };
+
+  const updatePassword = async password => {
+    if (!supabase) throw new Error(`Supabase is not configured. Set ${supabaseConfig.missingVariables.join(', ')}.`);
+    const result = await supabase.auth.updateUser({ password });
+    if (!result.error) {
+      window.history.replaceState(null, '', `${window.location.pathname}#/account`);
+    }
+    return result;
+  };
+
+  const cancelPasswordRecovery = () => {
+    window.history.replaceState(null, '', `${window.location.pathname}#/account`);
+    setPasswordRecovery(false);
+  };
+
   const signOut = async () => {
     if (!supabase) return;
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{
+      session,
+      user: session?.user ?? null,
+      loading,
+      authError,
+      passwordRecovery,
+      signIn,
+      signUp,
+      resetPassword,
+      updatePassword,
+      cancelPasswordRecovery,
+      signOut
+    }}>
       {children}
     </AuthContext.Provider>
   );
