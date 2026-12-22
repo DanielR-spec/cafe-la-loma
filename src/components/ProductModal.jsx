@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '../contexts/CartContext';
 import './ProductModal.css';
 
@@ -16,6 +16,14 @@ const ProductModal = ({ product, onClose }) => {
   const { addToCart } = useCart();
 
   const [selectedVariation, setSelectedVariation] = useState(product?.variations?.[0] || null);
+
+  useEffect(() => {
+    const handleEscape = event => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
 
   if (!product) return null;
 
@@ -39,9 +47,15 @@ const ProductModal = ({ product, onClose }) => {
   const isPriceLoading = !product?.isProcessed;
 
   return (
-        <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content glass-panel animate-fade-in" onClick={e => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose}>&times;</button>
+    <div className="modal-overlay" onClick={onClose}>
+      <div
+        className="modal-content glass-panel animate-fade-in"
+        onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={product.nombre}
+      >
+        <button className="modal-close-btn" onClick={onClose} aria-label="Cerrar detalles del producto">&times;</button>
         <div className="modal-layout">
           <div className="modal-image-container">
             <img

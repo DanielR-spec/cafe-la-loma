@@ -9,7 +9,18 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
     try {
       const savedCart = localStorage.getItem('cafe-la-loma-cart');
-      return savedCart ? JSON.parse(savedCart) : [];
+      if (!savedCart) return [];
+
+      const parsedCart = JSON.parse(savedCart);
+      if (!Array.isArray(parsedCart)) return [];
+
+      return parsedCart
+        .filter(item => item && item.id)
+        .map(item => ({
+          ...item,
+          quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
+          price: Math.max(0, Number(item.price) || 0)
+        }));
     } catch (error) {
       console.error('Failed to parse cart from local storage', error);
       return [];
@@ -17,15 +28,18 @@ export const CartProvider = ({ children }) => {
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Save cart to local storage on change
   useEffect(() => {
-    localStorage.setItem('cafe-la-loma-cart', JSON.stringify(cartItems));
+    try {
+      localStorage.setItem('cafe-la-loma-cart', JSON.stringify(cartItems));
+    } catch (error) {
+      console.error('Failed to save cart to local storage', error);
+    }
   }, [cartItems]);
 
   const addToCart = (product) => {
     setCartItems(prev => {
-      // Create a relatively unique ID based on available data
-      const id = product.nombre || product.url || Math.random().toString();
+      const id = product.id || product.prodId || product.nombre || product.url;
+      if (!id) return prev;
       const existing = prev.find(item => item.id === id);
 
       if (existing) {
@@ -42,7 +56,7 @@ export const CartProvider = ({ children }) => {
 
       return [...prev, { ...product, id, price, quantity: 1 }];
     });
-    setIsCartOpen(true); // Open sidebar automatically when adding
+    setIsCartOpen(true);
   };
 
   const removeFromCart = (id) => {
@@ -50,11 +64,12 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = (id, quantity) => {
-    if (quantity <= 0) {
+    const nextQuantity = Math.floor(Number(quantity));
+    if (!Number.isFinite(nextQuantity) || nextQuantity <= 0) {
       removeFromCart(id);
       return;
     }
-    setCartItems(prev => prev.map(item => item.id === id ? { ...item, quantity } : item));
+    setCartItems(prev => prev.map(item => item.id === id ? { ...item, quantity: nextQuantity } : item));
   };
 
   const toggleCart = () => setIsCartOpen(!isCartOpen);

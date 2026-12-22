@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import './Cart.css';
@@ -25,10 +25,27 @@ const Cart = () => {
   const { cartItems, isCartOpen, toggleCart, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!isCartOpen) return undefined;
+
+    const handleEscape = event => {
+      if (event.key === 'Escape') toggleCart();
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isCartOpen, toggleCart]);
+
   return (
     <>
       {isCartOpen && <div className="cart-overlay" onClick={toggleCart}></div>}
-      <div className={`cart-sidebar ${isCartOpen ? 'open' : ''}`}>
+      <aside
+        className={`cart-sidebar ${isCartOpen ? 'open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Carrito de compras"
+        aria-hidden={!isCartOpen}
+      >
         <div className="cart-header">
           <h2>Tu Carrito</h2>
           <button onClick={toggleCart} className="close-btn" aria-label="Close cart">
@@ -97,7 +114,7 @@ const Cart = () => {
             <button className="checkout-btn" onClick={() => { toggleCart(); navigate('/checkout'); }}>Ir a Pagar</button>
           </div>
         )}
-      </div>
+      </aside>
     </>
   );
 };
