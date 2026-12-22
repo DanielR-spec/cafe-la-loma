@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#743D29"/>
+  <circle cx="540" cy="540" r="390" fill="#30251F"/>
+  <circle cx="540" cy="540" r="280" fill="none" stroke="#F7F3EC" stroke-width="3"/>
+  <text x="540" y="470" fill="#F7F3EC" font-family="DM Sans, Arial" font-size="38" text-anchor="middle" letter-spacing="6">EL RITUAL</text>
+  <text x="540" y="570" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="100" font-weight="700" text-anchor="middle">Una buena</text>
+  <text x="540" y="680" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="100" font-weight="700" text-anchor="middle">taza</text>
+  <text x="540" y="900" fill="#F7F3EC" font-family="DM Sans, Arial" font-size="30" text-anchor="middle">Café La Loma</text>
+</svg>

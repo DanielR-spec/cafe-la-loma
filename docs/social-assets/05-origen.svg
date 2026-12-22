@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#F7F3EC"/>
+  <path d="M0 760 L260 520 L420 680 L620 420 L860 650 L1080 470 L1080 1080 L0 1080 Z" fill="#E5DACB"/>
+  <path d="M0 830 L300 610 L470 760 L690 520 L1080 760 L1080 1080 L0 1080 Z" fill="#A04E32" opacity=".18"/>
+  <text x="90" y="150" fill="#A04E32" font-family="DM Sans, Arial" font-size="38" letter-spacing="7">DEL CAMPO A TU TAZA</text>
+  <text x="90" y="370" fill="#30251F" font-family="Playfair Display, Georgia" font-size="108" font-weight="700">Origen</text>
+  <text x="90" y="480" fill="#30251F" font-family="Playfair Display, Georgia" font-size="108" font-weight="700">cuidado</text>
+  <text x="90" y="930" fill="#743D29" font-family="DM Sans, Arial" font-size="32" font-weight="700">Café colombiano de origen</text>
+</svg>

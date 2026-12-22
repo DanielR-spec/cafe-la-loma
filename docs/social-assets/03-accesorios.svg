@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#EEE7DC"/>
+  <rect x="70" y="70" width="940" height="940" rx="24" fill="#F7F3EC"/>
+  <text x="130" y="190" fill="#A04E32" font-family="DM Sans, Arial" font-size="36" letter-spacing="6">ACCESORIOS</text>
+  <text x="130" y="420" fill="#30251F" font-family="Playfair Display, Georgia" font-size="104" font-weight="700">Preparar con</text>
+  <text x="130" y="540" fill="#30251F" font-family="Playfair Display, Georgia" font-size="104" font-weight="700">buena intención</text>
+  <line x1="130" y1="620" x2="510" y2="620" stroke="#A04E32" stroke-width="5"/>
+  <text x="130" y="730" fill="#766B60" font-family="DM Sans, Arial" font-size="34">Dripper · Prensa · Molinillo</text>
+  <text x="130" y="920" fill="#743D29" font-family="DM Sans, Arial" font-size="30" font-weight="700">Explora la selección →</text>
+</svg>

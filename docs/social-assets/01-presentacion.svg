@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#F7F3EC"/>
+  <rect x="44" y="44" width="992" height="992" rx="28" fill="none" stroke="#A04E32" stroke-width="3"/>
+  <text x="90" y="150" fill="#A04E32" font-family="DM Sans, Arial" font-size="38" letter-spacing="7">CAFÉ COLOMBIANO</text>
+  <text x="90" y="430" fill="#30251F" font-family="Playfair Display, Georgia" font-size="116" font-weight="700">Café</text>
+  <text x="90" y="560" fill="#30251F" font-family="Playfair Display, Georgia" font-size="116" font-weight="700">La Loma</text>
+  <line x1="90" y1="630" x2="440" y2="630" stroke="#A04E32" stroke-width="5"/>
+  <text x="90" y="720" fill="#766B60" font-family="DM Sans, Arial" font-size="34">Origen cuidado.</text>
+  <text x="90" y="778" fill="#766B60" font-family="DM Sans, Arial" font-size="34">Momentos para recordar.</text>
+  <text x="90" y="930" fill="#743D29" font-family="DM Sans, Arial" font-size="30" font-weight="700">Conoce la selección →</text>
+</svg>

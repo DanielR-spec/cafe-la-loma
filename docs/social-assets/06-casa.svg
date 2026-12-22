@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#30251F"/>
+  <rect x="44" y="44" width="992" height="992" rx="28" fill="none" stroke="#A04E32" stroke-width="3"/>
+  <text x="90" y="150" fill="#A04E32" font-family="DM Sans, Arial" font-size="38" letter-spacing="7">LA SELECCIÓN DE LA CASA</text>
+  <text x="90" y="430" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="112" font-weight="700">La Loma</text>
+  <text x="90" y="548" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="112" font-weight="700">Café de la casa</text>
+  <text x="90" y="710" fill="#EEE7DC" font-family="DM Sans, Arial" font-size="34">Dulce · Equilibrado</text>
+  <text x="90" y="766" fill="#EEE7DC" font-family="DM Sans, Arial" font-size="34">Chocolate · Panela · Naranja</text>
+  <text x="90" y="930" fill="#A04E32" font-family="DM Sans, Arial" font-size="30" font-weight="700">La selección actual →</text>
+</svg>

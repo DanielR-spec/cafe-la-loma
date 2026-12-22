@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <rect width="1080" height="1080" fill="#30251F"/>
+  <circle cx="860" cy="220" r="220" fill="#A04E32" opacity=".45"/>
+  <text x="76" y="160" fill="#F7F3EC" font-family="DM Sans, Arial" font-size="38" letter-spacing="7">SELECCIÓN DE ORIGEN</text>
+  <text x="76" y="440" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="112" font-weight="700">Un café para</text>
+  <text x="76" y="568" fill="#F7F3EC" font-family="Playfair Display, Georgia" font-size="112" font-weight="700">cada momento</text>
+  <rect x="76" y="700" width="928" height="220" rx="18" fill="#F7F3EC"/>
+  <text x="116" y="782" fill="#30251F" font-family="DM Sans, Arial" font-size="34" font-weight="700">CAFÉS Y ACCESORIOS</text>
+  <text x="116" y="852" fill="#766B60" font-family="DM Sans, Arial" font-size="32">Descubre la selección actual</text>
+</svg>
