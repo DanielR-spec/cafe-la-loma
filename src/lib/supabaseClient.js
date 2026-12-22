@@ -25,6 +25,8 @@ export const supabase = supabaseConfig.configured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
+export const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
+
 const configuredProviders = (import.meta.env.VITE_PAYMENT_PROVIDERS ?? 'mercado_pago')
   .split(',')
   .map(provider => provider.trim())

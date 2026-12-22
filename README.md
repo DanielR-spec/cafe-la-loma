@@ -114,6 +114,7 @@ The storefront can run with the sample catalog without environment variables. To
 ```dotenv
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_...
+VITE_CHECKOUT_ENABLED=false
 ```
 
 The repository's `.gitignore` excludes `.env`. Keep local configuration files and credentials out of commits. Values prefixed with `VITE_` are bundled into client-side JavaScript and can be seen by website visitors, so they must never contain private API keys or other secrets.
@@ -121,6 +122,7 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 ## Payments and Integrations
 
 - Apply migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` to Supabase before deploying the updated payment functions; they add provider/attempt records and persist validated shipping details. Shipping is currently free for all orders.
+- Keep the GitHub Actions variable `VITE_CHECKOUT_ENABLED` unset or `false` until the migrations and matching checkout Edge Function are deployed and verified; set it to `true` only after test-mode checkout passes.
 - Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://cafelaloma.co`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
 - For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Supabase Function secrets. Set `VITE_PAYMENT_PROVIDERS=mercado_pago,stripe` only after the server credentials and a Stripe account are ready. A publishable key is not required by the hosted Checkout Sessions implementation.
 - Deploy `create-preference`, `payment-webhook`, and `stripe-webhook` only after the relevant credentials and HTTPS webhook endpoints are configured. Register Mercado Pago webhook events and Stripe `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, and `charge.refunded` with each provider.

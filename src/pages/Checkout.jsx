@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
-import { supabase, supabaseConfig, paymentProviders } from '../lib/supabaseClient';
+import { supabase, supabaseConfig, checkoutEnabled, paymentProviders } from '../lib/supabaseClient';
 import { fetchOrderById } from '../lib/marketplace';
 import './Checkout.css';
 
@@ -150,7 +150,7 @@ const Checkout = () => {
             <Link to="/account" className="checkout-btn checkout-back-link">Iniciar sesión</Link>
           </>
         ) : (
-          <form className="checkout-form" onSubmit={startCheckout}>
+          <>
             {returnStatus && returnedOrderId && (
               <section className="checkout-result" aria-live="polite">
                 <h3>Estado del pedido</h3>
@@ -171,48 +171,56 @@ const Checkout = () => {
                 ) : null}
               </section>
             )}
-            <fieldset className="shipping-fields">
-              <legend>Datos de envío</legend>
-              <label>
-                Nombre del destinatario
-                <input className="form-input" autoComplete="name" maxLength={120} value={shipping.recipientName} onChange={event => setShipping({ ...shipping, recipientName: event.target.value })} required />
-              </label>
-              <label>
-                Dirección
-                <input className="form-input" autoComplete="street-address" maxLength={250} value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} required />
-              </label>
-              <label>
-                Ciudad
-                <input className="form-input" autoComplete="address-level2" maxLength={100} value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} required />
-              </label>
-              <label>
-                Departamento
-                <input className="form-input" autoComplete="address-level1" maxLength={100} value={shipping.department} onChange={event => setShipping({ ...shipping, department: event.target.value })} required />
-              </label>
-              <label>
-                Teléfono de contacto
-                <input className="form-input" type="tel" autoComplete="tel" maxLength={25} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
-              </label>
-            </fieldset>
-            <fieldset className="payment-provider-options">
-              <legend>Método de pago</legend>
-              <label>
-                <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
-                <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
-              </label>
-              {paymentProviders.stripe && (
-                <label>
-                  <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
-                  <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
-                </label>
-              )}
-            </fieldset>
-            <p>El envío es gratis. Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
-            <button className="checkout-btn" type="submit" disabled={!cartItems.length || checkoutLoading || returnLoading || (Boolean(returnStatus && returnedOrderId) && !returnedOrder && !returnError) || ['paid', 'processing', 'shipped', 'completed'].includes(returnedOrder?.status)}>
-              {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
-            </button>
-            {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
-          </form>
+            {!checkoutEnabled ? (
+              <p className="payment-status" role="status">
+                El pago está temporalmente deshabilitado mientras se configura y verifica el proceso seguro de envío. No se realizará ningún cobro.
+              </p>
+            ) : (
+              <form className="checkout-form" onSubmit={startCheckout}>
+                <fieldset className="shipping-fields">
+                  <legend>Datos de envío</legend>
+                  <label>
+                    Nombre del destinatario
+                    <input className="form-input" autoComplete="name" maxLength={120} value={shipping.recipientName} onChange={event => setShipping({ ...shipping, recipientName: event.target.value })} required />
+                  </label>
+                  <label>
+                    Dirección
+                    <input className="form-input" autoComplete="street-address" maxLength={250} value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} required />
+                  </label>
+                  <label>
+                    Ciudad
+                    <input className="form-input" autoComplete="address-level2" maxLength={100} value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} required />
+                  </label>
+                  <label>
+                    Departamento
+                    <input className="form-input" autoComplete="address-level1" maxLength={100} value={shipping.department} onChange={event => setShipping({ ...shipping, department: event.target.value })} required />
+                  </label>
+                  <label>
+                    Teléfono de contacto
+                    <input className="form-input" type="tel" autoComplete="tel" maxLength={25} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
+                  </label>
+                </fieldset>
+                <fieldset className="payment-provider-options">
+                  <legend>Método de pago</legend>
+                  <label>
+                    <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
+                    <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
+                  </label>
+                  {paymentProviders.stripe && (
+                    <label>
+                      <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
+                      <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
+                    </label>
+                  )}
+                </fieldset>
+                <p>El envío es gratis. Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
+                <button className="checkout-btn" type="submit" disabled={!cartItems.length || checkoutLoading || returnLoading || (Boolean(returnStatus && returnedOrderId) && !returnedOrder && !returnError) || ['paid', 'processing', 'shipped', 'completed'].includes(returnedOrder?.status)}>
+                  {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
+                </button>
+                {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
+              </form>
+            )}
+          </>
         )}
         <Link to="/" className="checkout-btn checkout-back-link">Volver a la tienda</Link>
       </aside>

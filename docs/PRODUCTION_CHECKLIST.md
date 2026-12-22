@@ -30,7 +30,8 @@
 
 - [x] Shipping policy selected: free for all orders.
 - [x] Collect recipient, address, city, department, and phone in checkout; server-side validation and private order storage require migration 003.
-- [ ] Apply migration 003 and deploy the matching checkout Edge Function before enabling this checkout form.
+- [ ] Apply migration 003 and deploy the matching checkout Edge Function.
+- [ ] Keep `VITE_CHECKOUT_ENABLED` unset or `false` until test-mode checkout passes; enable it only afterward.
 - [ ] Make order creation idempotent across retries and page reloads.
 - [ ] Verify provider return states against the database/webhook; never trust a redirect as proof of payment.
 - [ ] Confirm tracking code delivery to the customer and verify public tracking exposes no address or phone.
