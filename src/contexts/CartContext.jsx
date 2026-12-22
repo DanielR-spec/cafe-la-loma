@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { normalizeCartItems } from './cartUtils';
 
 const CartContext = createContext();
 
@@ -11,16 +12,7 @@ export const CartProvider = ({ children }) => {
       const savedCart = localStorage.getItem('cafe-la-loma-cart');
       if (!savedCart) return [];
 
-      const parsedCart = JSON.parse(savedCart);
-      if (!Array.isArray(parsedCart)) return [];
-
-      return parsedCart
-        .filter(item => item && item.id)
-        .map(item => ({
-          ...item,
-          quantity: Math.max(1, Math.floor(Number(item.quantity) || 1)),
-          price: Math.max(0, Number(item.price) || 0)
-        }));
+      return normalizeCartItems(JSON.parse(savedCart));
     } catch (error) {
       console.error('Failed to parse cart from local storage', error);
       return [];
