@@ -41,7 +41,7 @@
 
 ## Payment providers
 
-- [ ] Configure `ALLOWED_ORIGINS` for `https://cafelaloma.co`.
+- [x] Configure `ALLOWED_ORIGINS` for `https://cafelaloma.co` in Supabase Function secrets.
 - [ ] Configure Mercado Pago test credentials and deploy `create-preference` and `payment-webhook`.
 - [ ] Configure the Mercado Pago test webhook and verify signatures, amount, currency, retries, and duplicate events.
 - [ ] Keep Stripe disabled unless merchant eligibility and account activation are verified.
