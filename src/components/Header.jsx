@@ -17,6 +17,7 @@ const Header = () => {
           <Link to="/?tab=categories" className="nav-item">La tienda</Link>
           <Link to="/?tab=deals" className="nav-item">Favoritos</Link>
           <Link to="/track" className="nav-item">Mis pedidos</Link>
+          <Link to="/account" className="nav-item">Mi cuenta</Link>
           
           <button 
             className="cart-toggle-btn"

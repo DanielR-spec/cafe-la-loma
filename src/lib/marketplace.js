@@ -1,0 +1,68 @@
+import { supabase, supabaseConfig } from './supabaseClient';
+
+const requireSupabase = () => {
+  if (!supabase) {
+    throw new Error(`Supabase is not configured. Set ${supabaseConfig.missingVariables.join(', ')}.`);
+  }
+  return supabase;
+};
+
+export const fetchCatalog = async ({ categoryId, limit = 100 } = {}) => {
+  const client = requireSupabase();
+  let query = client
+    .from('products')
+    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants(id, sku, name, price, currency)')
+    .eq('is_published', true)
+    .eq('product_variants.is_active', true)
+    .order('name')
+    .limit(Math.min(Math.max(Number(limit) || 100, 1), 100));
+
+  if (categoryId) query = query.eq('category_id', categoryId);
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+};
+
+export const fetchProductBySlug = async slug => {
+  if (typeof slug !== 'string' || !slug.trim()) throw new TypeError('A product slug is required.');
+
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('products')
+    .select('id, category_id, slug, name, description, image_url, categories(id, name, slug), product_variants(id, sku, name, price, currency)')
+    .eq('slug', slug.trim())
+    .eq('is_published', true)
+    .eq('product_variants.is_active', true)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const fetchOrderById = async orderId => {
+  if (typeof orderId !== 'string' || !orderId.trim()) throw new TypeError('An order id is required.');
+
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('orders')
+    .select('id, status, currency, total_amount, created_at, order_items(id, product_id, variant_id, quantity, unit_price, subtotal, products(name), product_variants(name)), payments(id, provider, status, amount)')
+    .eq('id', orderId.trim())
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const fetchOrderByTrackingCode = async trackingCode => {
+  if (typeof trackingCode !== 'string' || !trackingCode.trim()) {
+    throw new TypeError('A tracking code is required.');
+  }
+
+  const client = requireSupabase();
+  const { data, error } = await client.rpc('lookup_order_by_tracking_code', {
+    p_tracking_code: trackingCode.trim()
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] ?? null : data;
+};

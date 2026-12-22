@@ -125,7 +125,9 @@ const ProductModal = ({ product, onClose }) => {
                 if (isPriceLoading) return;
                 addToCart({
                   ...product,
-                  id: selectedVariation ? `${product.prodId || product.id}-${selectedVariation.idAttribute || selectedVariation._id || Date.now()}` : (product.prodId || product.id),
+                  id: selectedVariation
+                    ? (selectedVariation.idAttribute || selectedVariation._id || product.prodId || product.id)
+                    : (product.prodId || product.id),
                   nombre: displayName,
                   pAntes: displayPriceAntes,
                   pCombo: displayPriceCurrent,

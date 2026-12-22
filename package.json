@@ -10,12 +10,16 @@
     "lint": "eslint .",
     "check": "npm run lint && npm run build",
     "test": "node --test",
+    "sync:drive-catalog": "node scripts/sync-drive-catalog.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist -f"
   },
   "dependencies": {
     "@mercadopago/sdk-react": "^1.0.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "dotenv": "^18.0.10",
+    "googleapis": "^191.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.13.2"

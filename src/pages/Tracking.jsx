@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { fetchOrderByTrackingCode } from '../lib/marketplace';
+import { supabaseConfig } from '../lib/supabaseClient';
 import './Tracking.css';
 
 const formatPrice = (price) => {
@@ -7,6 +9,13 @@ const formatPrice = (price) => {
 };
 
 const statusMap = {
+  'pending': 'PENDIENTE',
+  'paid': 'PAGADO',
+  'processing': 'EN PROCESO',
+  'shipped': 'ENVIADO',
+  'completed': 'ENTREGADO',
+  'cancelled': 'CANCELADO',
+  'refunded': 'REEMBOLSADO',
   'PENDING': 'PENDIENTE',
   'PAID': 'PAGADO',
   'SHIPED': 'ENVIADO',
@@ -20,7 +29,7 @@ const statusMap = {
 const Tracking = () => {
   const { trackingCode } = useParams();
   const navigate = useNavigate();
-  const [order] = useState(null);
+  const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(!!trackingCode);
   const [error, setError] = useState(null);
   const [searchId, setSearchId] = useState('');
@@ -35,7 +44,23 @@ const Tracking = () => {
   useEffect(() => {
     const fetchOrder = async () => {
       setLoading(true);
-      setError('El seguimiento estará disponible cuando Café La Loma conecte su sistema de pedidos.');
+      setError(null);
+      if (!supabaseConfig.configured) {
+        setError('El seguimiento estará disponible cuando Café La Loma conecte su sistema de pedidos.');
+        setLoading(false);
+        return;
+      }
+      try {
+        const result = await fetchOrderByTrackingCode(trackingCode);
+        if (!result) {
+          setError('No encontramos un pedido con ese código.');
+          setOrder(null);
+        } else {
+          setOrder(result);
+        }
+      } catch (fetchError) {
+        setError(fetchError.message || 'No fue posible consultar el pedido.');
+      }
       setLoading(false);
     };
 
@@ -96,7 +121,9 @@ const Tracking = () => {
 
   if (!order) return null;
 
-  const items = JSON.parse(order.items_json || '[]');
+  const items = Array.isArray(order.items)
+    ? order.items
+    : JSON.parse(order.items_json || '[]');
 
   return (
     <main className="page-container tracking-container animate-fade-in">
@@ -105,7 +132,7 @@ const Tracking = () => {
           <div className="status-badge" data-status={order.status}>
             {statusMap[order.status] || order.status}
           </div>
-          <h1 className="tracking-title">Pedido #{order.order_id}</h1>
+          <h1 className="tracking-title">Pedido #{order.id?.slice(0, 8).toUpperCase()}</h1>
           <p className="tracking-date">Realizado el {new Date(order.created_at).toLocaleDateString()}</p>
         </div>
 
@@ -127,7 +154,7 @@ const Tracking = () => {
             <div className="tracking-total">
               <div className="total-row">
                 <span>Subtotal</span>
-                <span>{formatPrice(order.total)}</span>
+                <span>{formatPrice(order.total_amount)}</span>
               </div>
               <div className="total-row">
                 <span>Envío</span>
@@ -135,20 +162,12 @@ const Tracking = () => {
               </div>
               <div className="total-row grand-total">
                 <span>Total</span>
-                <span className="text-gradient">{formatPrice(order.total)}</span>
+                <span className="text-gradient">{formatPrice(order.total_amount)}</span>
               </div>
             </div>
           </div>
 
           <div className="tracking-sidebar">
-            <div className="info-block">
-              <h3 className="section-subtitle">Dirección de Envío</h3>
-              <p>{order.shipping_address}</p>
-            </div>
-            <div className="info-block">
-              <h3 className="section-subtitle">Contacto</h3>
-              <p>{order.email}</p>
-            </div>
             <div className="info-block">
               <h3 className="section-subtitle">Código de Seguimiento</h3>
               <code className="tracking-code-display">{order.tracking_code}</code>

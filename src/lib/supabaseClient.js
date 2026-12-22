@@ -1,0 +1,26 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+
+const isValidUrl = value => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+};
+
+export const supabaseConfig = Object.freeze({
+  configured: Boolean(supabaseUrl && supabaseAnonKey && isValidUrl(supabaseUrl)),
+  missingVariables: [
+    ...(!supabaseUrl ? ['VITE_SUPABASE_URL'] : []),
+    ...(!supabaseAnonKey ? ['VITE_SUPABASE_ANON_KEY'] : []),
+    ...(supabaseUrl && !isValidUrl(supabaseUrl) ? ['VITE_SUPABASE_URL (must be a valid HTTPS URL)'] : [])
+  ]
+});
+
+export const supabase = supabaseConfig.configured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;

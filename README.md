@@ -2,24 +2,23 @@
 
 [![Deploy to GitHub Pages](https://github.com/DanielR-spec/cafe-la-loma/actions/workflows/deploy.yml/badge.svg)](https://github.com/DanielR-spec/cafe-la-loma/actions/workflows/deploy.yml)
 
-**Café La Loma** is a React and Vite coffee shop marketplace for browsing a sample selection of Colombian coffee, brewing equipment, and accessories. It is hosted on GitHub Pages.
+**Café La Loma** is a React and Vite storefront for Colombian coffee, brewing equipment, and accessories. The repository is being extended from a static catalog into a Supabase-backed marketplace; the live commerce flow is not yet production-ready.
 
 - **Live website:** <https://danielr-spec.github.io/cafe-la-loma/>
 - **Repository:** <https://github.com/DanielR-spec/cafe-la-loma>
 
-> The catalog currently contains sample products and prices. Online payments and live order tracking are not connected yet.
+> The live site still serves the previously deployed static version until the uncommitted marketplace changes are published.
 
-## Features
+## Current capabilities and limitations
 
-- Browse eight sample coffees and coffee-related products.
-- Filter products by category or view the products marked as seasonal favorites.
-- Open a product detail modal with its description and product information.
-- Add products to a cart, change quantities, and remove items.
-- Keep cart contents in the browser's `localStorage`, so the cart is available again in the same browser.
-- Review the cart's product totals on the checkout page.
-- Use the product and order-tracking routes provided by the app. Product details work with the local sample catalog; order tracking currently displays that a Café La Loma order system still needs to be connected.
-
-There are no customer accounts, live inventory, order database, or active checkout flow in the current application.
+- The storefront can display its local sample catalog or replace it with published products from Supabase. If the remote catalog is empty or unavailable, the local selection remains visible.
+- Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
+- Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
+- The checkout Edge Function creates a Mercado Pago preference server-side. The payment webhook verifies provider signatures, checks payment amount/currency against the order, and stores no provider payload in customer-readable payment metadata.
+- Order tracking calls the Supabase tracking-code lookup function.
+- There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
+- The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
+- The Supabase database currently has schema but no approved live catalog or inventory. Edge Functions have not been deployed, and Mercado Pago credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
 
 ## Technology Stack
 
@@ -27,7 +26,9 @@ There are no customer accounts, live inventory, order database, or active checko
 - **Vite 8** runs the local development server and creates the production build.
 - **JavaScript and JSX** are used for application code.
 - **React Router 7** handles navigation with `HashRouter` routes.
-- **Mercado Pago React SDK** is listed as a dependency, but the current checkout does not initialize or use it to take payments.
+- **Mercado Pago** preference creation and payment webhook logic run in Supabase Edge Functions; the browser never receives the private access token.
+- **Supabase** provides authentication, PostgreSQL, row-level security, and Edge Functions.
+- **Google Drive/Sheets** is supported by a read-only catalog validation/import script, not a live synchronization service.
 - **ESLint 9** checks JavaScript and JSX code.
 - **GitHub Actions and GitHub Pages** build and host the static website.
 
@@ -57,10 +58,12 @@ Run these from the repository folder:
 | `npm run preview` | Serves the existing production build locally for a quick check. Run `npm run build` first. |
 | `npm run lint` | Runs ESLint across the project. |
 | `npm run check` | Runs lint and the production build together. |
+| `npm test` | Runs the Node.js test suite. |
+| `npm run sync:drive-catalog` | Validates and previews the Google Drive catalog (dry-run by default). |
 | `npm run predeploy` | Runs `npm run build`; this is the pre-deploy script configured in `package.json`. |
 | `npm run deploy` | Runs the legacy `gh-pages` deployment command. The current automatic deployment uses GitHub Actions instead. |
 
-There is no test script configured in `package.json` at this time.
+See [docs/DRIVE_SYNC.md](docs/DRIVE_SYNC.md) for the Google Sheets/Drive catalog sync setup, schema, and safe apply procedure.
 
 ## Project Structure
 
@@ -72,10 +75,18 @@ There is no test script configured in `package.json` at this time.
 │   ├── assets/                   # Image and template assets
 │   ├── components/               # Header, footer, product cards, modal, and cart
 │   ├── contexts/CartContext.jsx  # Shared cart state and localStorage persistence
-│   ├── pages/                    # Catalog, checkout summary, and tracking screens
+│   ├── contexts/AuthContext.jsx  # Supabase customer session
+│   ├── lib/                      # Supabase client and marketplace queries
+│   ├── pages/                    # Catalog, account, checkout, and tracking screens
 │   ├── App.jsx                   # App layout and route definitions
 │   ├── index.css                 # Shared theme and global styles
 │   └── main.jsx                  # React application entry point
+├── supabase/
+│   ├── migrations/               # Marketplace schema and row-level security
+│   └── functions/                # Checkout and Mercado Pago webhook
+├── scripts/                      # Drive catalog validation/import
+├── docs/                         # Integration and operating guides
+├── test/                         # Node.js unit tests
 ├── index.html                    # HTML entry point and page metadata
 ├── package.json                  # Dependencies and npm scripts
 ├── package-lock.json             # Locked npm dependency versions
@@ -86,24 +97,37 @@ There is no test script configured in `package.json` at this time.
 
 The site is published at <https://danielr-spec.github.io/cafe-la-loma/>. Vite sets `base` to `/cafe-la-loma/`, which makes built asset URLs work under the repository's GitHub Pages project path.
 
-The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci` and `npm run build`, uploads the generated `dist/` directory, and deploys it with the official GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
+The workflow in `.github/workflows/deploy.yml` runs automatically when code is pushed to `main`. It checks out the repository, sets up Node.js 22, runs `npm ci`, lint, and the production build, uploads `dist/`, and deploys it with GitHub Pages Actions. It can also be started manually from the repository's **Actions** tab.
 
-To enable publishing, open **Repository Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow defines the permissions needed to publish and uses the `github-pages` deployment environment. No repository secrets are required for this static build.
+The workflow reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from repository Actions variables. These public values are configured in the repository. The marketplace changes in the current worktree still need to be published before the live site uses them.
 
 ## Environment Variables
 
-The current frontend does not read environment variables. No `.env` file is needed to install, run, or build this version of the site.
+The storefront can run with the sample catalog without environment variables. To use Supabase locally, copy `.env.example` to `.env` and set the public project URL and publishable key:
+
+```dotenv
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
+```
 
 The repository's `.gitignore` excludes `.env`. Keep local configuration files and credentials out of commits. Values prefixed with `VITE_` are bundled into client-side JavaScript and can be seen by website visitors, so they must never contain private API keys or other secrets.
 
 ## Payments and Integrations
 
-- **Mercado Pago:** `@mercadopago/sdk-react` remains listed in `package.json`, but the current checkout is an order summary and information message only. It does not initialize Mercado Pago, submit a payment, or create an order. A secure server-side payment integration is still needed before accepting payments.
-- **Order tracking:** the app has tracking routes and a code search screen, but no connected order service or database. Entering a code does not retrieve a real order.
-- **External assets:** Google Fonts provides the page fonts, and Unsplash provides the product and hero images.
-- **Backend:** this repository currently contains no application server or database. Product data is defined locally in `src/pages/Home.jsx`.
+- Configure `ALLOWED_ORIGINS` for the checkout Edge Function to include `https://danielr-spec.github.io`; set `MP_ACCESS_TOKEN` for checkout and both `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` for the payment webhook using Supabase Function secrets. Never put these values in `.env`, GitHub Actions variables, or any `VITE_*` variable.
+- Deploy `create-preference` and `payment-webhook` only after Mercado Pago credentials and the webhook URL are configured. The functions rely on the Supabase Edge Function runtime's `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` variables.
+- The Supabase Auth Site URL is configured to the GitHub Pages storefront. Add other callback URLs only when the corresponding domain is controlled and needed.
+- Product records, prices, variants, and inventory must be reviewed and entered before checkout can be exercised. The Drive importer currently produces a local snapshot only; it does not seed Supabase.
+- Google Fonts and Unsplash remain external asset sources. Replace sample product content and image references with approved business catalog data before public commerce launch.
 
-Do not add private payment credentials to frontend code or to a `VITE_*` variable. A future payment integration should keep private credentials on a server.
+Never expose the service-role key, database password, Mercado Pago access token, or webhook secret in frontend code, GitHub variables, or chat. Use Supabase Function secrets for server-side credentials.
+
+## Social Media and Marketing
+
+- [Brand strategy](docs/social-media-brand-strategy.md)
+- [30-day content calendar](docs/social-media-content-calendar.csv)
+- [Implementation report](docs/social-media-implementation-report.md)
+- [Reusable social assets](docs/social-assets/)
 
 ## Contributing
 

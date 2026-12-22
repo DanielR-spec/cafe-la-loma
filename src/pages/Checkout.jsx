@@ -1,11 +1,39 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase, supabaseConfig } from '../lib/supabaseClient';
 import './Checkout.css';
 
 const money = value => `$ ${Math.round(value).toLocaleString('es-CO')}`;
 
 const Checkout = () => {
   const { cartItems, cartTotal } = useCart();
+  const { user, loading } = useAuth();
+  const [checkoutError, setCheckoutError] = useState('');
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
+  const startCheckout = async () => {
+    if (!supabase || !user) return;
+    setCheckoutError('');
+    setCheckoutLoading(true);
+
+    const items = cartItems.map(item => ({
+      variantId: item.id,
+      quantity: item.quantity
+    }));
+
+    try {
+      const { data, error } = await supabase.functions.invoke('create-preference', { body: { items } });
+      if (error) throw error;
+      if (!data?.init_point) throw new Error('El proveedor de pago no devolvió una URL segura.');
+      window.location.assign(data.init_point);
+    } catch (error) {
+      setCheckoutError(error.message || 'No fue posible iniciar el pago.');
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
 
   return (
     <main className="page-container checkout-container animate-fade-in">
@@ -18,9 +46,28 @@ const Checkout = () => {
       <aside className="checkout-summary glass-panel">
         <div className="checkout-notice-icon">✳</div>
         <span className="eyebrow">PAGO SEGURO</span>
-        <h2 className="checkout-title">Estamos preparando nuestra tienda en línea.</h2>
-        <p>El pago con tarjeta estará disponible cuando conectemos Mercado Pago a un servidor seguro. Así protegemos los datos de pago y confirmamos cada pedido correctamente.</p>
-        <p className="payment-status">No se ha realizado ningún cobro. Tus productos siguen guardados en este navegador.</p>
+        <h2 className="checkout-title">Finaliza tu pedido</h2>
+        {!supabaseConfig.configured ? (
+          <>
+            <p>La tienda en línea todavía necesita Supabase y Mercado Pago configurados en el servidor.</p>
+            <p className="payment-status">No se ha realizado ningún cobro. Tus productos siguen guardados en este navegador.</p>
+          </>
+        ) : loading ? (
+          <p>Verificando tu cuenta...</p>
+        ) : !user ? (
+          <>
+            <p>Inicia sesión o crea una cuenta antes de continuar con el pago.</p>
+            <Link to="/account" className="checkout-btn checkout-back-link">Iniciar sesión</Link>
+          </>
+        ) : (
+          <>
+            <p>Serás redirigido a Mercado Pago para completar el pago de forma segura.</p>
+            <button className="checkout-btn" type="button" onClick={startCheckout} disabled={!cartItems.length || checkoutLoading}>
+              {checkoutLoading ? 'Preparando pago...' : 'Pagar con Mercado Pago'}
+            </button>
+            {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
+          </>
+        )}
         <Link to="/" className="checkout-btn checkout-back-link">Volver a la tienda</Link>
       </aside>
     </main>

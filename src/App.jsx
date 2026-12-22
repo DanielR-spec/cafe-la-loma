@@ -7,14 +7,17 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Checkout from './pages/Checkout';
 import Tracking from './pages/Tracking';
+import Account from './pages/Account';
 import { CartProvider } from './contexts/CartContext';
+import { AuthProvider } from './contexts/AuthContext';
 import './index.css';
 import './App.css';
 
 const titles = {
   '/': 'Café La Loma — Café colombiano de origen',
   '/checkout': 'Tu carrito — Café La Loma',
-  '/track': 'Rastrea tu pedido — Café La Loma'
+  '/track': 'Rastrea tu pedido — Café La Loma',
+  '/account': 'Mi cuenta — Café La Loma'
 };
 
 function DocumentMeta() {
@@ -33,19 +36,21 @@ function DocumentMeta() {
 
 function App() {
   return (
-    <CartProvider>
-      <HashRouter>
-        <div className="app">
-          <DocumentMeta />
-          <Header />
+    <AuthProvider>
+      <CartProvider>
+        <HashRouter>
+          <div className="app">
+            <DocumentMeta />
+            <Header />
           
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/product/:id" element={<Home />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/track" element={<Tracking />} />
-            <Route path="/track/:trackingCode" element={<Tracking />} />
-            <Route path="*" element={
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/product/:id" element={<Home />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/track" element={<Tracking />} />
+              <Route path="/track/:trackingCode" element={<Tracking />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="*" element={
               <main className="page-container" style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
                 <div className="glass-panel" style={{ padding: '3rem', maxWidth: '560px' }}>
                   <span className="eyebrow">ERROR 404</span>
@@ -54,14 +59,15 @@ function App() {
                   <a className="checkout-btn" href="#/">Volver a la tienda</a>
                 </div>
               </main>
-            } />
-          </Routes>
+              } />
+            </Routes>
           
-          <Footer />
-          <Cart />
-        </div>
-      </HashRouter>
-    </CartProvider>
+            <Footer />
+            <Cart />
+          </div>
+        </HashRouter>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

@@ -57,6 +57,7 @@ const ProductCard = ({ product }) => {
 
   const mergedProduct = {
     ...product,
+    id: product.variantId || product.id,
     nombre: computedName,
     pAntes: displayPriceAntes,
     pCombo: displayPriceCurrent,
@@ -68,7 +69,7 @@ const ProductCard = ({ product }) => {
       <div className="product-card glass-panel">
         <div
           className="product-image-container"
-          onClick={() => navigate(`/product/${product.prodId || product.id}`)}
+          onClick={() => navigate(`/product/${product.slug || product.id}`)}
           style={{ cursor: 'pointer' }}
         >
           <img
