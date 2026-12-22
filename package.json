@@ -2,7 +2,7 @@
   "name": "cafe-la-loma",
   "private": true,
   "version": "0.0.0",
-  "homepage": "https://Danielr-spec.github.io/cafe-la-loma",
+  "homepage": "https://cafelaloma.co",
   "type": "module",
   "scripts": {
     "dev": "vite",
