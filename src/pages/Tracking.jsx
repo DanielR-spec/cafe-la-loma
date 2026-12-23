@@ -2,28 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { fetchOrderByTrackingCode } from '../lib/marketplace';
 import { supabaseConfig } from '../lib/supabaseClient';
+import { formatDate, orderStatusLabels, orderSteps } from '../lib/orderStatus';
 import './Tracking.css';
 
 const formatPrice = (price) => {
-  return `$ ${price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
-};
-
-const statusMap = {
-  'pending': 'PENDIENTE',
-  'paid': 'PAGADO',
-  'processing': 'EN PROCESO',
-  'shipped': 'ENVIADO',
-  'completed': 'ENTREGADO',
-  'cancelled': 'CANCELADO',
-  'refunded': 'REEMBOLSADO',
-  'PENDING': 'PENDIENTE',
-  'PAID': 'PAGADO',
-  'SHIPED': 'ENVIADO',
-  'SHIPPED': 'ENVIADO',
-  'REFUNDED': 'REEMBOLSADO',
-  'CANCELLED': 'CANCELADO',
-  "ON IT'S WAY": 'EN CAMINO',
-  'DELIVERED': 'ENTREGADO'
+  return `$ ${Math.round(Number(price)).toLocaleString('es-CO')}`;
 };
 
 const Tracking = () => {
@@ -124,17 +107,33 @@ const Tracking = () => {
   const items = Array.isArray(order.items)
     ? order.items
     : JSON.parse(order.items_json || '[]');
+  const currentStep = orderSteps.findIndex(([status]) => status === order.status);
 
   return (
     <main className="page-container tracking-container">
       <section className="tracking-content">
         <div className="tracking-header">
           <div className="status-badge" data-status={order.status} role="status">
-            {statusMap[order.status] || order.status}
+            {(orderStatusLabels[order.status] || order.status).toLocaleUpperCase('es')}
           </div>
-          <h1 className="tracking-title">Pedido #{order.id?.slice(0, 8).toUpperCase()}</h1>
-          <p className="tracking-date">Realizado el {new Date(order.created_at).toLocaleDateString()}</p>
+          <h1 className="tracking-title">Tu pedido</h1>
+          <p className="tracking-date">Realizado el {formatDate(order.created_at)}</p>
         </div>
+
+        {currentStep >= 0 && (
+          <ol className="order-timeline" aria-label="Estado del pedido">
+            {orderSteps.map(([status, label], index) => (
+              <li
+                key={status}
+                className={index <= currentStep ? 'is-done' : ''}
+                aria-current={index === currentStep ? 'step' : undefined}
+              >
+                <strong>{label}</strong>
+                {index <= currentStep && order.history?.[status] && <span>{formatDate(order.history[status])}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
 
         <div className="tracking-grid">
           <div className="tracking-main">
@@ -172,6 +171,12 @@ const Tracking = () => {
               <h2 className="section-subtitle">Código de seguimiento</h2>
               <code className="tracking-code-display">{order.tracking_code}</code>
             </div>
+            {order.shipping_reference && (
+              <div className="info-block">
+                <h2 className="section-subtitle">Transportadora y guía</h2>
+                <p>{order.shipping_reference}</p>
+              </div>
+            )}
           </div>
         </div>
         

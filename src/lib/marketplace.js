@@ -69,6 +69,33 @@ export const fetchLastShipping = async userId => {
   return data;
 };
 
+export const fetchIsAdmin = async userId => {
+  const { data, error } = await requireSupabase().from('profiles').select('role').eq('id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.role === 'admin';
+};
+
+// Row-level security only returns other customers' orders to administrators.
+export const fetchPaidOrders = async () => {
+  const { data, error } = await requireSupabase()
+    .from('orders')
+    .select('id, tracking_code, status, total_amount, created_at, recipient_name, contact_email, shipping_address, shipping_city, shipping_department, shipping_phone, shipping_reference, order_items(id, quantity, products(name), product_variants(name))')
+    .in('status', ['paid', 'processing', 'shipped', 'completed'])
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data;
+};
+
+export const setOrderStatus = async (orderId, status, shippingReference) => {
+  const { error } = await requireSupabase().rpc('admin_set_order_status', {
+    p_order_id: orderId,
+    p_status: status,
+    p_shipping_reference: shippingReference || null
+  });
+  if (error) throw error;
+};
+
 export const fetchOrderById = async orderId => {
   if (typeof orderId !== 'string' || !orderId.trim()) throw new TypeError('An order id is required.');
 

@@ -17,10 +17,11 @@
 - **Checkout:** the delivery form (name, email, address, phone with country code) is shown only after sign-in and is prefilled from the customer's latest order.
 - **Payments:** a Supabase Edge Function creates a Mercado Pago Checkout Pro Order, and a scheduled job confirms it every 2 minutes. Browser redirects are never treated as payment confirmation.
 - **Stock:** stock is reserved when checkout starts. All raw-coffee sizes of one type draw from the same pool; each roasted or ground size has its own. Starting a new checkout cancels the customer's earlier unpaid one.
-- **Order tracking:** customers look up an order by its tracking code.
-- **Email:** account messages go through Resend (custom SMTP in Supabase Auth). When an order is paid, the buyer gets a confirmation and the store gets a sale notice; the store is also alerted when a payment cannot be confirmed.
+- **Order tracking:** customers look up an order by its tracking code and see its progress: created, paid, in preparation, shipped, and delivered, with the carrier and tracking number when provided.
+- **Order administration:** administrators move paid orders through those states at `/#/admin`.
+- **Email:** account messages go through Resend (custom SMTP in Supabase Auth). The buyer gets a styled message with the tracking code and link when the order is paid, shipped, and delivered. The store gets a sale notice and is alerted when a payment cannot be confirmed.
 
-Not included yet: an admin panel and catalog synchronization from Google Drive (the importer only validates and writes a local snapshot).
+Not included yet: catalog management in the site and catalog synchronization from Google Drive (the importer only validates and writes a local snapshot).
 
 ## Technology Stack
 
@@ -82,7 +83,7 @@ See [supabase/PAYMENTS.md](supabase/PAYMENTS.md) for the payment design and open
 │   ├── components/               # Header, footer, product cards, modal, favorites, and cart
 │   ├── contexts/                 # Session, cart, and favorites state
 │   ├── lib/                      # Supabase client and marketplace queries
-│   ├── pages/                    # Catalog, account, checkout, and tracking screens
+│   ├── pages/                    # Catalog, account, checkout, tracking, and order admin screens
 │   ├── App.jsx                   # App layout and route definitions
 │   ├── index.css                 # Shared theme and global styles
 │   └── main.jsx                  # React application entry point
@@ -128,14 +129,15 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 - `create-preference`, `reconcile-expired-checkouts`, `send-notifications`, and the administrator-only `reconcile-manual-checkout` are deployed. Redeploy one with `npx supabase functions deploy <name> --project-ref <ref> --use-api`; [config.toml](./supabase/config.toml) holds the per-function policy.
 - The `confirm-mercado-pago-payments` job polls Mercado Pago. No webhook is configured because the notification topic for this integration is not verified.
 - The `send-order-emails` job runs `send-notifications` every 2 minutes. It needs the function secrets `RESEND_API_KEY` and `ALERT_EMAIL` and sends from `pedidos@cafelaloma.co`. Calling it with `{"test": true}` sends sample messages to `ALERT_EMAIL` only.
-- Migrations `001`–`003` and `005` were applied manually and `004`, `006`, `007`, and `008` through the Supabase API. The CLI migration history is unreconciled: do not blindly run `db push`.
+- Migrations `001`–`003` and `005` were applied manually, `004`, `006`, `007`, and `008` through the Supabase API, and `009` with `db query`. The CLI migration history is unreconciled: do not blindly run `db push`.
 - Stripe is disabled in both the server and the interface. Keep it disabled until merchant eligibility is verified and its full payment lifecycle is integrated and tested.
 - Mercado Pago does not let a seller pay themselves: the pay button stays disabled when signed in to the seller account. Test with a different person, card, and ID.
 - How shared stock pools work: [MP_STOCK_POOL_SETUP.md](./supabase/MP_STOCK_POOL_SETUP.md). Do not duplicate balances between `inventory.quantity` and the pools.
 
 ## Running the store
 
-- **Sales:** each paid order sends a notice to `ALERT_EMAIL`. The full record is in the Supabase Table Editor: `orders` (status `paid`, delivery details) and `order_items`.
+- **Sales:** each paid order sends a notice to `ALERT_EMAIL`.
+- **Fulfilment:** sign in with an administrator account (`profiles.role = 'admin'`) and open **Mi cuenta → Administrar pedidos**. Advance each order: in preparation → shipped (optionally with carrier and tracking number) → delivered. States only move forward; shipped and delivered email the buyer. The database records every change in `order_status_history`.
 - **Refunds and chargebacks** made after approval are not tracked by the store. Review them in Mercado Pago.
 - **Catalog and stock** are edited in Supabase (`products`, `product_variants`, `inventory_pools`).
 

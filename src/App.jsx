@@ -9,6 +9,7 @@ import Home from './pages/Home';
 import Checkout from './pages/Checkout';
 import Tracking from './pages/Tracking';
 import Account from './pages/Account';
+import AdminOrders from './pages/AdminOrders';
 import { CartProvider } from './contexts/CartContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
@@ -24,7 +25,8 @@ const titles = {
   '/': 'Café La Loma — Café colombiano de origen',
   '/checkout': 'Tu carrito — Café La Loma',
   '/track': 'Rastrea tu pedido — Café La Loma',
-  '/account': 'Mi cuenta — Café La Loma'
+  '/account': 'Mi cuenta — Café La Loma',
+  '/admin': 'Pedidos — Café La Loma'
 };
 
 function DocumentMeta() {
@@ -59,6 +61,7 @@ function RoutedApp() {
           <Route path="/track" element={<Tracking />} />
           <Route path="/track/:trackingCode" element={<Tracking />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/admin" element={<AdminOrders />} />
           <Route path="*" element={
             <main className="page-container not-found-page">
               <div className="not-found-copy">

@@ -1,4 +1,4 @@
-import { alertEmail, buyerEmail, ownerEmail } from './emails.mjs';
+import { alertEmail, buyerEmail, deliveredEmail, ownerEmail, shippedEmail } from './emails.mjs';
 import { sameSecret } from '../reconcile-expired-checkouts/reconciliation.mjs';
 
 const FROM = 'Café La Loma <pedidos@cafelaloma.co>';
@@ -6,8 +6,11 @@ const FROM = 'Café La Loma <pedidos@cafelaloma.co>';
 const SAMPLE_ORDER = {
   tracking_code: 'ORD-PRUEBA', total_amount: 30000, recipient_name: 'Cliente de prueba',
   shipping_address: 'Calle de prueba 1', shipping_city: 'Pasto', shipping_department: 'Nariño',
-  shipping_phone: '+57 3000000000', contact_email: 'cliente@example.com',
-  items: [{ product: 'Caturra · Pergamino seco', variant: '1 kg', quantity: 1, unit_price: 30000 }]
+  shipping_phone: '+57 3000000000', contact_email: 'cliente@example.com', shipping_reference: 'Guía de ejemplo 12345',
+  items: [{
+    product: 'Caturra · Pergamino seco', variant: '1 kg', quantity: 1, unit_price: 30000,
+    image: 'https://cafelaloma.co/images/catalog/caturra-pergamino.jpg'
+  }]
 };
 
 Deno.serve(async request => {
@@ -81,8 +84,8 @@ Deno.serve(async request => {
     const stamp = Date.now();
     const samples = [
       buyerEmail(SAMPLE_ORDER),
-      ownerEmail(SAMPLE_ORDER),
-      alertEmail({ check_stalled: false, orders: [SAMPLE_ORDER.tracking_code] })
+      shippedEmail(SAMPLE_ORDER),
+      ownerEmail(SAMPLE_ORDER)
     ];
     for (const [index, sample] of samples.entries()) {
       try {
@@ -96,10 +99,16 @@ Deno.serve(async request => {
   } else {
     try {
       for (const order of await database('rpc/pending_order_emails', {})) {
-        if (order.needs_buyer && order.contact_email) {
-          await deliver(order.contact_email, buyerEmail(order), `buyer:${order.id}`);
-        } else if (order.needs_buyer) {
-          await database('email_notifications', { key: `buyer:${order.id}` }, { Prefer: 'resolution=ignore-duplicates' });
+        const customerEmails = [
+          ['buyer', order.needs_buyer, buyerEmail],
+          ['shipped', order.needs_shipped, shippedEmail],
+          ['completed', order.needs_completed, deliveredEmail]
+        ] as const;
+        for (const [kind, needed, build] of customerEmails) {
+          if (!needed) continue;
+          const key = `${kind}:${order.id}`;
+          if (order.contact_email) await deliver(order.contact_email, build(order), key);
+          else await database('email_notifications', { key }, { Prefer: 'resolution=ignore-duplicates' });
         }
         if (order.needs_owner) await deliver(alertAddress, ownerEmail(order), `owner:${order.id}`);
       }

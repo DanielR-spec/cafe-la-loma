@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabaseConfig } from '../lib/supabaseClient';
+import { fetchIsAdmin } from '../lib/marketplace';
 import './Account.css';
 
 const errorMessages = {
@@ -32,6 +33,22 @@ const Account = () => {
     const query = new URLSearchParams(window.location.hash.split('?')[1]);
     return { next: query.get('next'), linkExpired: query.get('link') === 'expired' };
   });
+
+  const [adminId, setAdminId] = useState(null);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    fetchIsAdmin(userId)
+      .then(isAdmin => {
+        if (active && isAdmin) setAdminId(userId);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (passwordRecovery && mode !== 'recovery-updated') setMode('recovery');
@@ -108,6 +125,7 @@ const Account = () => {
           <span className="eyebrow">MI CUENTA</span>
           <h1 className="account-title">Hola{displayName ? `, ${displayName}` : ''}</h1>
           <p className="account-email">{user.email}</p>
+          {adminId === user.id && <p><a href="#/admin" className="account-secondary">Administrar pedidos</a></p>}
           {linkExpired && (
             <p className="account-notice" role="alert">El enlace del correo no es válido o ya venció. Tu sesión sigue abierta.</p>
           )}
