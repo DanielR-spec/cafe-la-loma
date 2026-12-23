@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 test('checkout shows delivery fields without enabling payment', async () => {
   const previousCheckoutEnabled = process.env.VITE_CHECKOUT_ENABLED;
   process.env.VITE_CHECKOUT_ENABLED = 'false';
-  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   const previousWindow = globalThis.window;
   const previousStorage = globalThis.localStorage;
   globalThis.window = { location: { hash: '' } };

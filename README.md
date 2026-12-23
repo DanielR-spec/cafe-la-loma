@@ -15,12 +15,12 @@
 - Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
 - Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
 - Account recovery and password-reset screens are implemented; the Supabase Auth Site URL and redirect allowlist must include the custom domain for reset links to work.
-- The checkout Edge Function creates Mercado Pago preferences or Stripe Checkout sessions server-side and records a separate payment attempt for each provider/session. Provider redirects are never treated as payment confirmation.
-- The payment webhooks verify provider signatures, retrieve payment objects independently, check amount/currency against the order, deduplicate events, and apply state guards before changing an order.
+- Checkout Pro Orders creation runs in a Supabase Edge Function, and a scheduled function confirms each payment by reading the Mercado Pago Order. Provider redirects are never treated as payment confirmation.
+- Checkout requests use persistent idempotency keys and transactional inventory pools.
 - Order tracking calls the Supabase tracking-code lookup function.
 - There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
 - The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
-- The Supabase database has the marketplace schema but no approved live catalog or inventory. Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` were applied manually in the production SQL Editor; their CLI migration-history state has not been reconciled. The matching Edge Functions have not been deployed, and provider credentials are not configured. Do not treat checkout or order tracking as production-ready until setup and end-to-end testing are complete.
+- The approved catalog and transactional stock pools are loaded in production. Migrations `002`, `003`, and `005` were applied manually; their CLI migration-history state has not been reconciled. See [PAYMENTS.md](./supabase/PAYMENTS.md) for the current payment status and open items.
 
 ## Technology Stack
 
@@ -28,7 +28,7 @@
 - **Vite 8** runs the local development server and creates the production build.
 - **JavaScript and JSX** are used for application code.
 - **React Router 7** handles navigation with `HashRouter` routes.
-- **Mercado Pago** preference creation and payment webhook logic run in Supabase Edge Functions; the browser never receives the private access token.
+- **Mercado Pago** Checkout Pro Orders creation and order webhook reconciliation run in Supabase Edge Functions; the browser never receives the private access token.
 - **Supabase** provides authentication, PostgreSQL, row-level security, and Edge Functions.
 - **Google Drive/Sheets** is supported by a read-only catalog validation/import script, not a live synchronization service.
 - **ESLint 9** checks JavaScript and JSX code.
@@ -121,15 +121,17 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 
 ## Payments and Integrations
 
-- Migrations `002_payment_provider_attempts.sql` and `003_checkout_shipping.sql` have been applied manually to production; they add provider/attempt records and persist validated shipping details. The Supabase migration-history state has not been reconciled, so do not blindly re-run them with the CLI. Apply them normally to fresh environments. Shipping is currently free for all orders.
-- Keep the GitHub Actions variable `VITE_CHECKOUT_ENABLED` unset or `false` until the migrations and matching checkout Edge Function are deployed and verified; set it to `true` only after test-mode checkout passes.
-- The Supabase Edge Function secret `ALLOWED_ORIGINS` is configured for `https://cafelaloma.co`. `MP_ACCESS_TOKEN` and `MP_WEBHOOK_SECRET` are not configured; set them in Supabase Function secrets before deploying the Mercado Pago functions. Never put private credentials in `.env`, GitHub Actions variables, or any `VITE_*` variable.
-- For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in Supabase Function secrets. Set `VITE_PAYMENT_PROVIDERS=mercado_pago,stripe` only after the server credentials and a Stripe account are ready. A publishable key is not required by the hosted Checkout Sessions implementation.
-- Deploy `create-preference`, `payment-webhook`, and `stripe-webhook` only after the relevant credentials and HTTPS webhook endpoints are configured. Register Mercado Pago webhook events and Stripe `checkout.session.completed`, `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, and `charge.refunded` with each provider.
+- Migrations `002_payment_provider_attempts.sql`, `003_checkout_shipping.sql`, and `005_atomic_checkout_reservations.sql` were applied manually to production; the CLI migration history is unreconciled. Do not blindly run `db push`.
+- The pay button needs the Actions variable `VITE_CHECKOUT_ENABLED` (the workflow defaults it to `true`) and the server-only secret `CHECKOUT_ENABLED=true`. Set both to `false` to stop sales.
+- `MP_ACCESS_TOKEN`, `RECONCILIATION_SECRET`, and `ALLOWED_ORIGINS` are Supabase Function secrets. Never put private credentials in `.env`, GitHub Actions variables, or any `VITE_*` variable.
+- See [PAYMENTS.md](./supabase/PAYMENTS.md) for the current status and open items, and [MP_STOCK_POOL_SETUP.md](./supabase/MP_STOCK_POOL_SETUP.md) for how stock pools work. Do not duplicate balances between `inventory.quantity` and the pools.
+- Stripe is explicitly disabled in both the checkout server and interface even if credentials or provider flags are present. Keep it disabled until the owner independently verifies merchant eligibility and its complete payment lifecycle is integrated and tested.
+- Checkout Pro Orders uses `/v1/orders` and its `checkout_url`; Preferences is not used by this flow. Payments are confirmed by polling; no Mercado Pago webhook is configured because the notification topic is not yet verified.
+- `create-preference`, `reconcile-expired-checkouts`, and the administrator-only `reconcile-manual-checkout` are deployed according to the [per-function gateway policy](./supabase/config.toml).
 - Set optional `CHECKOUT_BASE_PATH=/cafe-la-loma/` only if the legacy GitHub Pages project URL is used directly; the custom domain uses `/`.
 - The current public code does not establish that Stripe onboarding is available for any Colombian legal structure. Keep Stripe disabled unless the owner verifies eligibility and activates the account.
 - Supabase Auth now uses `https://cafelaloma.co/` as its Site URL and allows the exact redirect origin `https://cafelaloma.co`. Signup confirmation and password recovery email flows still need end-to-end testing on the custom domain.
-- Product records, prices, variants, and inventory must be reviewed and entered before checkout can be exercised. The Drive importer currently produces a local snapshot only; it does not seed Supabase.
+- The Drive importer currently produces a local snapshot only; it does not seed Supabase.
 - Google Fonts and Unsplash remain external asset sources. Replace sample product content and image references with approved business catalog data before public commerce launch.
 
 Never expose the service-role key, database password, Mercado Pago access token, or webhook secret in frontend code, GitHub variables, or chat. Use Supabase Function secrets for server-side credentials.

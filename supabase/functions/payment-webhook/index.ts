@@ -1,195 +1,134 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import {
-  getVerifiedOrderStatus,
-  getVerifiedPaymentStatus,
-  paymentMatchesOrder,
-  toMinorUnits
-} from './payment-validation.mjs';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
+import { verifyMercadoPagoSignature } from './mercado-pago-signature.mjs';
+import { getRecoverableCheckoutUrl } from '../create-preference/mercado-pago-orders.mjs';
 
-const textEncoder = new TextEncoder();
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-const hex = async (key: string, message: string) => {
-  const cryptoKey = await crypto.subtle.importKey(
-    'raw',
-    textEncoder.encode(key),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const signature = await crypto.subtle.sign('HMAC', cryptoKey, textEncoder.encode(message));
-  return [...new Uint8Array(signature)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-};
+const jsonResponse = (message: string, status: number) =>
+  new Response(message, { status, headers: { 'Content-Type': 'text/plain' } });
 
 Deno.serve(async request => {
-  if (request.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
-  }
+  if (request.method !== 'POST') return jsonResponse('Method not allowed', 405);
 
   const secret = Deno.env.get('MP_WEBHOOK_SECRET');
+  const mpAccessToken = Deno.env.get('MP_ACCESS_TOKEN');
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!secret || !supabaseUrl || !serviceRoleKey) {
-    return new Response('Webhook is not configured', { status: 503 });
+  if (!secret || !mpAccessToken || !supabaseUrl || !serviceRoleKey) {
+    return jsonResponse('Webhook is not configured', 503);
   }
 
-  const signatureHeader = request.headers.get('x-signature');
   const requestId = request.headers.get('x-request-id');
-  if (!signatureHeader || !requestId) {
-    return new Response('Missing signature', { status: 401 });
-  }
+  const signature = request.headers.get('x-signature');
+  if (!requestId || !signature) return jsonResponse('Missing signature', 401);
 
-  let body;
+  let verifiedSignature = false;
   try {
-    body = await request.json();
+    verifiedSignature = await verifyMercadoPagoSignature({
+      url: request.url,
+      signature,
+      requestId,
+      secret
+    });
   } catch {
-    return new Response('Invalid JSON', { status: 400 });
+    return jsonResponse('Invalid signature', 401);
   }
+  if (!verifiedSignature) return jsonResponse('Invalid signature', 401);
 
-  const rawDataId = body?.data?.id ?? body?.id;
-  const dataId = typeof rawDataId === 'number' && Number.isSafeInteger(rawDataId)
-    ? String(rawDataId)
-    : rawDataId;
-  if (typeof dataId !== 'string' || !/^\d+$/.test(dataId)) {
-    return new Response('Missing or invalid payment id', { status: 400 });
-  }
-
-  const parts = Object.fromEntries(signatureHeader.split(',').map(part => {
-    const [key, value] = part.split('=').map(item => item?.trim());
-    return [key, value];
-  }));
-  if (!/^\d+$/.test(parts.ts ?? '') || !/^[a-f\d]{64}$/i.test(parts.v1 ?? '')) {
-    return new Response('Invalid signature', { status: 401 });
-  }
-  const signedPayload = `id:${dataId};request-id:${requestId};ts:${parts.ts};`;
-  const expected = await hex(secret, signedPayload);
-  if (parts.v1.toLowerCase() !== expected) {
-    return new Response('Invalid signature', { status: 401 });
-  }
-
-  const mpAccessToken = Deno.env.get('MP_ACCESS_TOKEN');
-  if (!mpAccessToken) return new Response('Payment provider is not configured', { status: 503 });
-
-  const paymentResponse = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`, {
-    headers: { Authorization: `Bearer ${mpAccessToken}` },
-    signal: AbortSignal.timeout(15_000)
-  });
-  if (!paymentResponse.ok) return new Response('Unable to verify payment', { status: 502 });
-  let payment;
+  let notification;
   try {
-    payment = await paymentResponse.json();
+    notification = await request.json();
   } catch {
-    return new Response('Invalid payment response', { status: 502 });
+    return jsonResponse('Invalid JSON', 400);
   }
 
-  const orderId = payment.external_reference;
-  if (
-    String(payment.id) !== dataId ||
-    typeof orderId !== 'string' ||
-    !UUID_PATTERN.test(orderId)
-  ) {
-    return new Response('Invalid payment reference', { status: 400 });
+  const resourceId = new URL(request.url).searchParams.get('data.id');
+  const bodyId = notification?.data?.id;
+  const normalizedBodyId = typeof bodyId === 'string'
+    ? bodyId
+    : typeof bodyId === 'number' && Number.isSafeInteger(bodyId)
+      ? String(bodyId)
+      : null;
+  if (!resourceId || (bodyId !== undefined && normalizedBodyId !== resourceId)) {
+    return jsonResponse('Notification resource id mismatch', 400);
   }
 
-  const paymentStatusByPaymentStatus = {
-    approved: 'approved',
-    pending: 'pending',
-    in_process: 'pending',
-    rejected: 'rejected',
-    cancelled: 'cancelled',
-    refunded: 'refunded',
-    charged_back: 'refunded'
-  };
-  if (!Object.hasOwn(paymentStatusByPaymentStatus, payment.status)) {
-    return new Response('Unsupported payment status', { status: 200 });
+  if (notification?.type === 'payment') {
+    if (!/^[0-9]+$/.test(resourceId)) return jsonResponse('Invalid payment id', 400);
+    let response;
+    try {
+      response = await fetch(
+        `https://api.mercadopago.com/v1/payments/${encodeURIComponent(resourceId)}`,
+        { headers: { Authorization: `Bearer ${mpAccessToken}` }, signal: AbortSignal.timeout(10_000) }
+      );
+    } catch {
+      return jsonResponse('Unable to retrieve Mercado Pago payment', 502);
+    }
+    if (!response.ok) return jsonResponse('Unable to verify Mercado Pago payment', 502);
+    let payment;
+    try {
+      payment = await response.json();
+    } catch {
+      return jsonResponse('Invalid Mercado Pago payment response', 502);
+    }
+    const paymentId = typeof payment?.id === 'string'
+      ? payment.id
+      : typeof payment?.id === 'number' && Number.isSafeInteger(payment.id)
+        ? String(payment.id)
+        : null;
+    if (paymentId !== resourceId) return jsonResponse('Mercado Pago payment id mismatch', 409);
+
+    console.error('Mercado Pago payment cannot be associated with an Order: provider contract unconfirmed');
+    return jsonResponse('Payment-to-order association is not configured', 503);
+  }
+
+  if (notification?.type !== 'orders' && notification?.type !== 'order') {
+    return jsonResponse('Unsupported Mercado Pago notification topic', 400);
+  }
+  const providerOrderId = resourceId;
+  if (!/^ORD[a-z0-9]+$/i.test(providerOrderId)) {
+    return jsonResponse('Missing or invalid order id', 400);
+  }
+
+  let providerResponse;
+  try {
+    providerResponse = await fetch(
+      `https://api.mercadopago.com/v1/orders/${encodeURIComponent(providerOrderId)}`,
+      {
+        headers: { Authorization: `Bearer ${mpAccessToken}` },
+        signal: AbortSignal.timeout(10_000)
+      }
+    );
+  } catch {
+    return jsonResponse('Unable to retrieve Mercado Pago order', 502);
+  }
+  if (!providerResponse.ok) return jsonResponse('Unable to verify Mercado Pago order', 502);
+
+  let providerOrder;
+  try {
+    providerOrder = await providerResponse.json();
+  } catch {
+    return jsonResponse('Invalid Mercado Pago response', 502);
+  }
+  if (providerOrder?.id !== providerOrderId) {
+    return jsonResponse('Mercado Pago order id mismatch', 409);
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
-  const eventId = typeof body?.id === 'string' || typeof body?.id === 'number'
-    ? String(body.id)
+  const eventId = typeof notification?.id === 'string' || typeof notification?.id === 'number'
+    ? String(notification.id)
     : requestId;
-  const { data: existingEvent, error: eventLookupError } = await admin
-    .from('payment_webhook_events')
-    .select('id, processed_at')
-    .eq('provider', 'mercado_pago')
-    .eq('event_id', eventId)
-    .maybeSingle();
-  if (eventLookupError) return new Response('Unable to check webhook event', { status: 500 });
-  if (existingEvent?.processed_at) return new Response('OK', { status: 200 });
+  const { data, error } = await admin.rpc('reconcile_mercado_pago_order', {
+    p_event_id: eventId,
+    p_event_type: typeof notification?.action === 'string'
+      ? notification.action
+      : typeof notification?.type === 'string'
+        ? notification.type
+        : 'order',
+    p_provider_order: providerOrder,
+    p_checkout_url: getRecoverableCheckoutUrl(providerOrder)
+  });
+  if (error || !data) return jsonResponse('Unable to reconcile Mercado Pago order', 500);
 
-  const { data: order, error: orderLookupError } = await admin
-    .from('orders')
-    .select('id, status, total_amount, currency')
-    .eq('id', orderId)
-    .maybeSingle();
-  if (orderLookupError) return new Response('Unable to verify order', { status: 500 });
-  if (!order) return new Response('Order not found', { status: 404 });
-  if (!paymentMatchesOrder(payment, order)) {
-    return new Response('Payment amount or currency does not match order', { status: 409 });
-  }
-
-  if (!existingEvent) {
-    const { error: eventInsertError } = await admin
-      .from('payment_webhook_events')
-      .insert({
-        provider: 'mercado_pago',
-        event_id: eventId,
-        event_type: typeof body?.type === 'string' ? body.type : 'payment',
-        provider_payment_id: dataId
-      });
-    if (eventInsertError) return new Response('Unable to record webhook event', { status: 500 });
-  }
-
-  const amountInMinorUnits = toMinorUnits(payment.transaction_amount);
-  const { data: existingPayment, error: paymentLookupError } = await admin
-    .from('payments')
-    .select('status')
-    .eq('order_id', orderId)
-    .eq('provider', 'mercado_pago')
-    .maybeSingle();
-  if (paymentLookupError) return new Response('Unable to check payment status', { status: 500 });
-  const verifiedPaymentStatus = getVerifiedPaymentStatus(
-    existingPayment?.status,
-    paymentStatusByPaymentStatus[payment.status]
-  );
-  const { error: paymentError } = await admin.from('payments').upsert({
-    order_id: orderId,
-    provider: 'mercado_pago',
-    provider_reference: String(payment.id),
-    status: verifiedPaymentStatus,
-    amount: amountInMinorUnits / 100,
-    currency: order.currency,
-    metadata: {},
-    updated_at: new Date().toISOString()
-  }, { onConflict: 'order_id,provider' });
-  if (paymentError) return new Response('Unable to save payment', { status: 500 });
-
-  const { error: attemptError } = await admin.from('payment_attempts').upsert({
-    order_id: orderId,
-    provider: 'mercado_pago',
-    provider_reference: String(payment.id),
-    status: verifiedPaymentStatus,
-    amount: amountInMinorUnits / 100,
-    currency: order.currency,
-    idempotency_key: `webhook:${eventId}`,
-    metadata: {},
-    updated_at: new Date().toISOString()
-  }, { onConflict: 'order_id,provider,idempotency_key' });
-  if (attemptError) return new Response('Unable to save payment attempt', { status: 500 });
-
-  const verifiedOrderStatus = getVerifiedOrderStatus(order.status, verifiedPaymentStatus);
-  const { error: orderError } = await admin.from('orders')
-    .update({ status: verifiedOrderStatus, updated_at: new Date().toISOString() })
-    .eq('id', orderId);
-  if (orderError) return new Response('Unable to update order', { status: 500 });
-  const { error: eventUpdateError } = await admin
-    .from('payment_webhook_events')
-    .update({ processed_at: new Date().toISOString() })
-    .eq('provider', 'mercado_pago')
-    .eq('event_id', eventId);
-  if (eventUpdateError) return new Response('Unable to complete webhook event', { status: 500 });
-
-  return new Response('OK', { status: 200 });
+  return jsonResponse('OK', 200);
 });

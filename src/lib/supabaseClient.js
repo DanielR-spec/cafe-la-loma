@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { isCheckoutProviderEnabled } from '../../supabase/functions/create-preference/provider-policy.mjs';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
@@ -30,7 +31,7 @@ export const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
 const configuredProviders = (import.meta.env.VITE_PAYMENT_PROVIDERS ?? 'mercado_pago')
   .split(',')
   .map(provider => provider.trim())
-  .filter(provider => provider === 'mercado_pago' || provider === 'stripe');
+  .filter(isCheckoutProviderEnabled);
 
 export const paymentProviders = Object.freeze({
   configured: [...new Set(['mercado_pago', ...configuredProviders])],

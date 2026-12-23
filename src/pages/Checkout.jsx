@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, supabaseConfig, checkoutEnabled, paymentProviders } from '../lib/supabaseClient';
 import { fetchOrderById } from '../lib/marketplace';
+import { checkoutRequestStorageKey, resolveCheckoutError } from '../lib/checkoutErrors.mjs';
 import './Checkout.css';
 
 const money = value => `$ ${Math.round(value).toLocaleString('es-CO')}`;
@@ -23,6 +24,7 @@ const Checkout = () => {
   const [searchParams] = useSearchParams();
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const idempotencyKey = useRef(null);
   const [provider, setProvider] = useState(paymentProviders.mercadoPago ? 'mercado_pago' : 'stripe');
   const [shipping, setShipping] = useState({
     recipientName: '',
@@ -62,6 +64,12 @@ const Checkout = () => {
           setReturnedOrder(null);
         } else {
           setReturnedOrder(order);
+          const activeProvider = order.payments?.find(payment =>
+            ['pending', 'in_process'].includes(payment.status)
+          )?.provider;
+          if (activeProvider === 'mercado_pago' || activeProvider === 'stripe') {
+            setProvider(activeProvider);
+          }
           setShipping(current => ({
             recipientName: order.recipient_name || current.recipientName,
             address: order.shipping_address || current.address,
@@ -105,13 +113,20 @@ const Checkout = () => {
       quantity: item.quantity
     }));
 
+    let attemptedKey;
     try {
+      if (!idempotencyKey.current) {
+        const savedKey = window.sessionStorage.getItem(checkoutRequestStorageKey);
+        idempotencyKey.current = savedKey || crypto.randomUUID();
+        window.sessionStorage.setItem(checkoutRequestStorageKey, idempotencyKey.current);
+      }
+      attemptedKey = idempotencyKey.current;
       const { data, error } = await supabase.functions.invoke('create-preference', {
         body: {
           items,
           provider,
-          shipping: shippingDetails,
-          orderId: returnedOrder?.status === 'pending' ? returnedOrderId : undefined
+          idempotencyKey: idempotencyKey.current,
+          shipping: shippingDetails
         }
       });
       if (error) throw error;
@@ -119,7 +134,9 @@ const Checkout = () => {
       if (!redirectUrl) throw new Error('El proveedor de pago no devolvió una URL segura.');
       window.location.assign(redirectUrl);
     } catch (error) {
-      setCheckoutError(error.message || 'No fue posible iniciar el pago.');
+      const result = await resolveCheckoutError(error, () => window.sessionStorage, attemptedKey);
+      if (result.resetKey && idempotencyKey.current === attemptedKey) idempotencyKey.current = null;
+      setCheckoutError(result.message);
     } finally {
       setCheckoutLoading(false);
     }
@@ -206,17 +223,18 @@ const Checkout = () => {
                   <fieldset className="payment-provider-options">
                     <legend>Método de pago</legend>
                     <label>
-                      <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
+                      <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} disabled={returnedOrder?.status === 'pending'} onChange={() => setProvider('mercado_pago')} />
                       <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
                     </label>
                     {paymentProviders.stripe && (
                       <label>
-                        <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
+                        <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} disabled={returnedOrder?.status === 'pending'} onChange={() => setProvider('stripe')} />
                         <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
                       </label>
                     )}
                   </fieldset>
                   <p>El envío es gratis. Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
+                  <p>Si interrumpes el pago, consulta el pedido o contacta a soporte antes de intentar nuevamente, incluso desde otra pestaña o dispositivo.</p>
                   <button className="checkout-btn" type="submit" disabled={!cartItems.length || checkoutLoading || returnLoading || (Boolean(returnStatus && returnedOrderId) && !returnedOrder && !returnError) || ['paid', 'processing', 'shipped', 'completed'].includes(returnedOrder?.status)}>
                     {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
                   </button>

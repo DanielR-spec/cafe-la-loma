@@ -1,0 +1,24 @@
+project_id = "cafe-la-loma-local"
+
+# The handler verifies the customer session itself (auth.getUser); the gateway check is
+# skipped because this project signs logins with ES256 and uses a publishable key.
+[functions.create-preference]
+enabled = true
+verify_jwt = false
+
+# Not deployed: payments are confirmed by polling until the notification topic is verified.
+[functions.payment-webhook]
+enabled = false
+verify_jwt = false
+
+[functions.reconcile-expired-checkouts]
+enabled = true
+verify_jwt = false
+
+[functions.reconcile-manual-checkout]
+enabled = true
+verify_jwt = true
+
+[functions.stripe-webhook]
+enabled = false
+verify_jwt = true
