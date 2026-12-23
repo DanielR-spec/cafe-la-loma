@@ -18,6 +18,7 @@ class GatewayConfigTest(unittest.TestCase):
             "payment-webhook": (False, False),
             "reconcile-expired-checkouts": (True, False),
             "reconcile-manual-checkout": (True, True),
+            "send-notifications": (True, False),
             "stripe-webhook": (False, True),
         }
         functions = config["functions"]

@@ -19,6 +19,10 @@ verify_jwt = false
 enabled = true
 verify_jwt = true
 
+[functions.send-notifications]
+enabled = true
+verify_jwt = false
+
 [functions.stripe-webhook]
 enabled = false
 verify_jwt = true
