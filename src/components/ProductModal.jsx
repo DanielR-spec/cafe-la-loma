@@ -42,6 +42,9 @@ const ProductModal = ({ product, onClose }) => {
     }
   }
   const displayName = [product.nombre || 'Producto', variationLabel].filter(Boolean).join(' · ');
+  const displayImage = selectedVariation && Object.hasOwn(selectedVariation, 'img')
+    ? selectedVariation.img
+    : product.img;
 
   const priceCurrent = formatAndInflatePrice(displayPriceCurrent);
   const isPriceLoading = !product?.isProcessed;
@@ -58,8 +61,8 @@ const ProductModal = ({ product, onClose }) => {
         <button className="modal-close-btn" onClick={onClose} aria-label="Cerrar detalles del producto">&times;</button>
         <div className="modal-layout">
           <div className="modal-image-container">
-            {product.img ? (
-              <img src={product.img} alt={displayName} className="modal-image" />
+            {displayImage ? (
+              <img src={displayImage} alt={displayName} className="modal-image" />
             ) : (
               <div className="modal-image-placeholder">Fotografía por confirmar</div>
             )}
@@ -127,6 +130,7 @@ const ProductModal = ({ product, onClose }) => {
                     ? (selectedVariation.idAttribute || selectedVariation._id || product.prodId || product.id)
                     : (product.prodId || product.id),
                   nombre: displayName,
+                  img: displayImage,
                   pAntes: displayPriceAntes,
                   pCombo: displayPriceCurrent,
                   price: displayPriceCurrent,

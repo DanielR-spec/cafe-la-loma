@@ -139,7 +139,10 @@
 }
 
 .add-to-cart-btn {
+  display: inline-flex;
   min-height: 43px;
+  align-items: center;
+  justify-content: center;
   padding: 8px 13px;
   border: 1px solid var(--text-primary);
   border-radius: var(--radius-sm);
@@ -147,6 +150,7 @@
   color: var(--text-primary);
   font-size: .73rem;
   font-weight: 600;
+  text-align: center;
   white-space: nowrap;
   transition: background var(--transition-fast), color var(--transition-fast);
 }

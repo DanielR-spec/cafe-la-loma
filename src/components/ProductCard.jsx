@@ -115,25 +115,31 @@ const ProductCard = ({ product }) => {
                 </span>
               )}
               <span className="price-current">
-                {formatAndInflatePrice(displayPriceCurrent)}
+                {product.variations?.length > 1 ? 'Desde ' : ''}{formatAndInflatePrice(displayPriceCurrent)}
               </span>
               {product.variations?.length === 1 && product.variations[0].name !== 'Default' && (
                 <span className="product-variant">{product.variations[0].name}</span>
               )}
             </div>
 
-            <button
-              className="add-to-cart-btn"
-              disabled={Boolean(product.isLocalCatalog)}
-              title={product.isLocalCatalog ? 'Disponible después de publicar este producto en el catálogo en línea' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                addToCart(mergedProduct);
-              }}
-            >
-              Agregar
-            </button>
+            {product.variations?.length > 1 ? (
+              <Link className="add-to-cart-btn" to={`/product/${product.slug || product.id}`}>
+                Ver opciones
+              </Link>
+            ) : (
+              <button
+                className="add-to-cart-btn"
+                disabled={Boolean(product.isLocalCatalog)}
+                title={product.isLocalCatalog ? 'Disponible después de publicar este producto en el catálogo en línea' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  addToCart(mergedProduct);
+                }}
+              >
+                Agregar
+              </button>
+            )}
           </div>
         </div>
       </div>

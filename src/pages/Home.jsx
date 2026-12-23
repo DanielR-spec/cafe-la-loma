@@ -37,11 +37,12 @@ const Home = () => {
             categoria: product.categories?.name || 'Café',
             pAntes: variant?.price,
             pCombo: variant?.price,
-            img: product.image_url,
+            img: variant?.image_url || product.image_url,
             description: product.description,
             variations: (product.product_variants || []).map(item => ({
               idAttribute: item.id,
               name: item.name,
+              img: item.image_url || product.image_url || null,
               additional_attributes: { current_price: item.price }
             }))
           };
@@ -110,7 +111,7 @@ const Home = () => {
               <h2>{tab === 'deals' ? 'Para volver a elegir' : 'Explora el café de La Loma'}</h2>
             </div>
           </div>
-          <p>Formatos y disponibilidad se muestran<br />según la información publicada.</p>
+          <p>Formatos y disponibilidad se muestran<br />según la información publicada.<br />Imágenes ilustrativas.</p>
         </div>
         <div className="catalog-toolbar">
           <div className="category-filter" role="group" aria-label="Filtrar por categoría">

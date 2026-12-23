@@ -6,7 +6,7 @@
 - **Configured project:** `lgmmtbwcioxwvuwkkkyv` (`https://lgmmtbwcioxwvuwkkkyv.supabase.co`).
 - **Environment:** the repository's local `.env` is configured for this project. Migrations `001_marketplace.sql`, `002_payment_provider_attempts.sql`, and `003_checkout_shipping.sql` are applied remotely. Migrations 002 and 003 were applied manually in the production SQL Editor; CLI migration-history tracking was not present during verification and has not been reconciled. Do not blindly re-run them against production.
 - **Customer access:** the React application reads the public, anonymous catalog with the Supabase anon key. An anon key is intentionally public; it must not be replaced with a service-role key.
-- **Live catalog state:** a live read check currently returned zero categories, zero products, and zero variants. No inventory or catalog health result can be confirmed publicly because inventory is not readable by the anonymous role.
+- **Live catalog state:** inspect the published records in Supabase; inventory is not readable by the anonymous role.
 
 Supabase is the authority for the live marketplace once records are published. The local sample catalog in `src/pages/Home.jsx` is only a fallback and is not a database of record.
 
@@ -34,16 +34,18 @@ Migration `003` adds recipient/contact/address fields to each order and a servic
 | Description | `products.description` | Optional |
 | Product slug | `products.slug` | Required and unique |
 | Category | `products.category_id` | Optional in the migration; public UI falls back to "Cafe" |
-| Product image | `products.image_url` | One text URL field; no image table or Storage bucket is defined |
+| Product image | `products.image_url` | Default image when the variant has no image |
 | Published state | `products.is_published` | Only published products are public |
 | SKU | `product_variants.sku` | Optional but unique where supplied |
 | Variant name | `product_variants.name` | Defaults to `Default` |
+| Variant image | `product_variants.image_url` | Optional URL, preferred over the product image |
+| Variant ordering | `product_variants.sort_order` | Lower values appear first |
 | Price | `product_variants.price` | COP `numeric(12,2)`, non-negative |
 | Currency | `product_variants.currency` | Three uppercase letters; application expects COP |
 | Variant state | `product_variants.is_active` | Controls whether a variant is public |
 | Inventory | `inventory.quantity` | Integer, non-negative, one record per variant |
 
-There is no separate product image table or primary/secondary image relationship in the migrations. The application currently supports one `image_url` per product.
+Migration `004_variant_images.sql` adds the optional variant image and ordering fields. Apply it before deploying the matching storefront; the uploaded image files must be publicly accessible.
 
 ## Data flow
 
@@ -67,7 +69,7 @@ A change in Supabase is visible after a successful browser reload. No CDN rebuil
 | Price/currency | Supabase `product_variants` |
 | Availability | Active variant plus inventory quantity |
 | Inventory | Supabase `inventory.quantity` |
-| Product image URL | Supabase `products.image_url` |
+| Product image URL | Supabase `product_variants.image_url`, falling back to `products.image_url` |
 | Live marketplace catalog | Supabase, not the Google or local snapshot |
 
 The Google Sheets/Drive importer is currently isolated. It generates `data/catalog.json`; it does not update Supabase, upload a public image, or publish marketplace changes.
@@ -143,7 +145,7 @@ The live/public catalog should be checked for:
 - published variants with no active inventory;
 - deleted or inactive category references.
 
-Current live result: `categories=0`, `products=0`, `product_variants=0`. Therefore the catalog is empty rather than populated and no database records are available for row-level health checks. Inventory requires an authenticated or service-role check and should not be inspected through the public anon key.
+Inventory requires an authenticated or service-role check and should not be inspected through the public anon key.
 
 ## Missing capabilities and recommendations
 
