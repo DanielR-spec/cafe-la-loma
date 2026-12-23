@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { normalizeShippingDetails } from './checkout-validation.mjs';
 import { buildMercadoPagoOrder, validateMercadoPagoOrderResponse } from './mercado-pago-orders.mjs';
 import { createCheckoutRequestHash, isUuid } from './checkout-idempotency.mjs';
+import { cancelUnpaidCheckouts } from './cancel-unpaid.mjs';
 import { isCheckoutProviderEnabled } from './provider-policy.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -260,7 +261,7 @@ Deno.serve(async request => {
     return jsonResponse({ error: 'Cart total is invalid.' }, 400, origin);
   }
 
-  const { data: checkoutRequest, error: reservationError } = await admin.rpc('begin_checkout_reservation', {
+  const reserve = () => admin.rpc('begin_checkout_reservation', {
     p_user_id: user.id,
     p_request_key: idempotencyKey,
     p_request_hash: requestHash,
@@ -269,6 +270,12 @@ Deno.serve(async request => {
     p_items: orderItems,
     p_shipping: shipping
   });
+  let { data: checkoutRequest, error: reservationError } = await reserve();
+  if (reservationError?.message?.includes('Unresolved checkout exists for account') &&
+    provider === 'mercado_pago' &&
+    await cancelUnpaidCheckouts({ admin, userId: user.id, accessToken: mpAccessToken })) {
+    ({ data: checkoutRequest, error: reservationError } = await reserve());
+  }
   if (reservationError || !checkoutRequest?.order_id || !checkoutRequest?.tracking_code) {
     const concurrentCheckout = await findExistingCheckout();
     if (concurrentCheckout) return concurrentCheckout;

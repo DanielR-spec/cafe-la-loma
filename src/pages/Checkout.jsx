@@ -129,6 +129,13 @@ const Checkout = () => {
 
     let attemptedKey;
     try {
+      // The same cart and details reopen the same payment; any change starts a new one.
+      const fingerprint = JSON.stringify([items, provider, shippingDetails]);
+      if (window.sessionStorage.getItem(`${checkoutRequestStorageKey}-data`) !== fingerprint) {
+        window.sessionStorage.removeItem(checkoutRequestStorageKey);
+        window.sessionStorage.setItem(`${checkoutRequestStorageKey}-data`, fingerprint);
+        idempotencyKey.current = null;
+      }
       if (!idempotencyKey.current) {
         const savedKey = window.sessionStorage.getItem(checkoutRequestStorageKey);
         idempotencyKey.current = savedKey || crypto.randomUUID();
