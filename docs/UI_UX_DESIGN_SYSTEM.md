@@ -17,6 +17,7 @@ The app has no customer-facing admin route. This redesign keeps the existing rou
 
 - The previous homepage relied on a generic stock-coffee hero and repetitive product cards, making the brand interchangeable with a typical storefront.
 - The product reference image shows a dark pouch with a pressed mountain motif; the landscape images share a warm, high-altitude mood. Those references guide the illustration, palette, and visual rhythm. They are not inserted as product photography.
+- The latest packaging mockups show Caturra, ground, in 250 g and 500 g concepts. The homepage labels these as mockups and does not present their price or availability as confirmed.
 - The header and footer brand mark uses an illustrated mountain ridgeline adapted from the earlier packaging concept; it is not a verified geographic survey.
 - Catalog images and descriptions continue to come from their existing source. Missing product photography remains explicitly identified rather than replaced with an unapproved image.
 - The fallback catalog distinguishes raw coffee from planned roasted presentations. Its sample prices and availability caveats remain data, not new claims. Supabase stays the live catalog source when configured.
@@ -26,13 +27,13 @@ The app has no customer-facing admin route. This redesign keeps the existing rou
 
 ### 1. La Loma topográfica — implemented
 
-- **Concept:** A field journal drawn from the contours of a mountain and the embossed linework on the pouch.
+- **Concept:** A golden-hour mountain landscape paired with a matte-black coffee pouch and a fine-line mountain emblem.
 - **Personality:** Grounded, tactile, observant, and quietly premium.
-- **Palette:** Warm paper `#EEE9DF`, soft ivory `#F8F5EE`, charcoal `#252821`, forest `#29312A`, copper `#A14E34`, and harvest gold `#E0AB69`.
+- **Palette:** Warm paper `#EEE9DF`, soft ivory `#F8F5EE`, charcoal `#252821`, forest `#29312A`, copper `#A14E34`, and sunrise gold `#E8B451`.
 - **Typography:** Fraunces for expressive editorial headlines; DM Sans for clear product, navigation, and checkout information.
-- **Layout:** Asymmetrical editorial opening, numbered chapters, restrained rules, open product rows, and a darker landscape interlude. No repetitive rounded-card template.
-- **Imagery and products:** An original contour-line SVG and clearly labelled packaging illustration translate the supplied references. Actual catalog images remain dynamic and unchanged. Product options, price, and availability remain explicit.
-- **Why it fits:** The contours link the mountain and package references into a recognizable brand motif, while the restrained shopping controls keep commerce clear.
+- **Layout:** Full-bleed landscape opening, numbered chapters, restrained rules, open product rows, and a warm-paper packaging note. No repetitive rounded-card template.
+- **Imagery and products:** An original sunrise landscape and package mockups translate the supplied references without reusing watermarked landscape photos. The same `BrandMark` component appears in the header, footer, and pouch. Actual catalog images remain dynamic and unchanged; mockup sizes are clearly marked as unconfirmed.
+- **Why it fits:** The gold-lit peaks and black pouch carry the reference imagery into the storefront, while the shared mountain mark makes the identity consistent and shopping details stay clear.
 
 ### 2. Tostión nocturna
 
@@ -100,7 +101,7 @@ Typography uses DM Sans for UI and body text and Fraunces for display headings. 
 
 | Before | After |
 | --- | --- |
-| Generic coffee-stock photo and text-over-image banner | Brand-specific topographic illustration and an asymmetric editorial hero |
+| Generic coffee-stock photo and text-over-image banner | Original golden-hour mountain illustration with a package-led editorial hero |
 | Repeated rounded product cards and pill controls | Open numbered preview rows, clearer product hierarchy, and restrained rectangular actions |
 | Header used a generic circular initials seal | Shared mountain-line brand mark and more legible cart action |
 | Cart, checkout, account, and tracking used inconsistent card treatments | Shared paper/charcoal/copper system across the complete customer journey |

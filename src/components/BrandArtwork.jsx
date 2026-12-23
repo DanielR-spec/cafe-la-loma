@@ -1,48 +1,57 @@
+import BrandMark from './BrandMark';
+
+const PackageMockup = ({ weight, size }) => (
+  <div className={`artwork-pouch ${size}`} aria-hidden="true">
+    <span className="pouch-seal" />
+    <BrandMark className="pouch-brand-mark" />
+    <span className="pouch-brand-name">Café La Loma</span>
+    <span className="pouch-variety">CATURRA</span>
+    <span className="pouch-format">MOLIDO · {weight}</span>
+  </div>
+);
+
 const BrandArtwork = () => (
-  <svg
+  <div
     className="brand-artwork"
-    viewBox="0 0 720 620"
     role="img"
-    aria-label="Ilustración editorial del empaque de Café La Loma sobre un mapa de curvas de nivel"
+    aria-label="Ilustración conceptual de una montaña al amanecer y dos empaques de Café La Loma"
   >
-    <g className="artwork-contours" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <path d="M-24 71c82-62 180-82 286-58 111 25 197 69 321 49 60-10 108-33 162-67" />
-      <path d="M-22 94C67 32 164 14 263 36c109 24 192 66 312 47 69-11 120-38 172-73" />
-      <path d="M-21 119c91-60 185-77 279-57 105 23 187 65 301 47 78-12 130-42 176-75" />
-      <path d="M-20 145c90-57 181-73 274-53 102 22 182 64 290 47 81-13 136-45 184-77" />
-      <path d="M-15 170c84-53 171-68 259-48 97 21 172 61 275 45 84-13 140-45 193-78" />
-      <path d="M-8 194c78-47 160-61 243-43 91 20 162 58 260 43 87-13 146-45 203-79" />
-      <path d="M-2 217c74-43 149-55 225-38 86 19 153 55 247 40 87-13 149-45 209-80" />
-      <path d="M5 241c67-37 136-47 204-32 80 18 143 52 231 38 87-14 151-46 218-81" />
-      <path d="M10 267c61-30 121-37 182-24 74 16 132 47 213 34 87-14 153-47 226-84" />
-      <path d="M14 294c54-23 107-28 160-16 66 15 118 42 192 30 84-13 150-47 233-87" />
-      <path d="M17 322c47-16 91-19 137-9 57 13 103 37 168 26 80-13 147-49 243-91" />
-      <path d="M19 350c39-10 76-11 114-3 48 11 87 31 143 22 72-12 137-47 253-95" />
-      <path d="M20 378c32-5 60-4 91 3 38 8 69 25 116 18 64-10 126-43 270-98" />
-      <path d="M22 405c24 1 45 4 68 9 29 7 52 19 89 13 54-8 114-39 290-100" />
-      <path d="M24 432c17 5 30 9 46 14 20 5 37 14 63 10 42-6 101-34 309-100" />
-      <path d="M28 460c8 6 17 11 25 16 11 6 22 9 37 7 31-4 83-27 328-99" />
-    </g>
-    <g className="artwork-sun">
-      <circle cx="552" cy="138" r="43" />
-      <path d="M552 79v-17m0 152v-17m59-59h17m-152 0h17m101-42 12-12m-108 108 12-12m84 0 12 12m-108-108 12 12" />
-    </g>
-    <g className="artwork-bag">
-      <path d="M282 180h169l18 36-13 302c-.7 16-13 28-29 28H302c-16 0-28-12-29-28l-12-302 21-36Z" />
-      <path d="M282 180c15 16 43 24 84 24s70-8 85-24" />
-      <path d="M264 216h205" />
-      <path className="bag-seam" d="M281 230h171l-9 267c-.4 11-9 19-20 19H306c-11 0-20-8-20-19l-5-267Z" />
-      <path className="bag-mountain" d="m312 350 35-42 19 23 22-31 43 50m-119 8c22-19 40-29 57-29 17 0 35 10 55 29m-106 8c19-14 36-21 51-21s32 7 50 21" />
-      <text className="bag-label" x="366" y="292" textAnchor="middle">CAFÉ</text>
-      <text className="bag-name" x="366" y="410" textAnchor="middle">LA LOMA</text>
-      <text className="bag-caption" x="366" y="432" textAnchor="middle">COLOMBIA</text>
-    </g>
-    <g className="artwork-coordinates">
-      <path d="M84 494h47m-47 0v-47m514-22h35m-35 0v35" />
-      <circle cx="109" cy="472" r="3" />
-      <circle cx="614" cy="424" r="3" />
-    </g>
-  </svg>
+    <svg className="artwork-landscape" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="loma-sunrise-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e6a548" />
+          <stop offset=".42" stopColor="#c9753d" />
+          <stop offset=".72" stopColor="#536b70" />
+          <stop offset="1" stopColor="#1d302d" />
+        </linearGradient>
+        <linearGradient id="loma-sunrise-shade" x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="#172421" stopOpacity=".92" />
+          <stop offset=".47" stopColor="#172421" stopOpacity=".58" />
+          <stop offset="1" stopColor="#172421" stopOpacity=".06" />
+        </linearGradient>
+        <radialGradient id="loma-sun-glow">
+          <stop stopColor="#ffe39a" stopOpacity=".75" />
+          <stop offset="1" stopColor="#ffd67b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1280" height="600" fill="url(#loma-sunrise-sky)" />
+      <circle cx="805" cy="175" r="136" fill="url(#loma-sun-glow)" />
+      <circle cx="805" cy="175" r="61" fill="#ffd67b" opacity=".9" />
+      <path d="M0 117c113-58 190 26 297-7 87-27 140-83 220-42 57 29 80 65 156 31 48-21 83-27 125-5v73H0Z" fill="#f4c575" opacity=".42" />
+      <path d="m0 351 127-105 85 47 128-122 147 142 103-68 108 98 112-147 144 150 97-68 129 91v231H0Z" fill="#60766e" />
+      <path d="m0 400 181-122 113 95 145-146 145 171 121-106 130 143 131-120 120 96 194-110v199H0Z" fill="#394f47" />
+      <path d="m0 459 170-99 112 63 135-96 132 111 134-77 142 101 112-86 119 75 124-58v207H0Z" fill="#263a34" />
+      <path d="M0 505c170-66 270-41 410-71 143-31 251 19 388-6 184-33 298-6 482-60v232H0Z" fill="#172421" />
+      <path d="M0 467c181-57 275-20 418-54s246 15 384-13 302 3 478-53" fill="none" stroke="#e6b761" strokeOpacity=".36" strokeWidth="2" />
+      <path d="M0 493c175-50 275-12 417-46s248 10 388-16 300-1 475-46" fill="none" stroke="#d7bc82" strokeOpacity=".2" strokeWidth="1.2" />
+      <rect width="1280" height="600" fill="url(#loma-sunrise-shade)" />
+    </svg>
+    <div className="artwork-package-group">
+      <PackageMockup weight="250 g" size="pouch-small" />
+      <PackageMockup weight="500 g" size="pouch-large" />
+    </div>
+    <span className="artwork-caption">EMPAQUE CONCEPTUAL · DISPONIBILIDAD POR CONFIRMAR</span>
+  </div>
 );
 
 export default BrandArtwork;

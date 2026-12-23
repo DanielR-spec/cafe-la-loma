@@ -84,29 +84,46 @@ const Home = () => {
     <main className="page-container home-page">
       <section className="home-hero" aria-labelledby="home-hero-title">
         <div className="hero-copy">
-          <span className="eyebrow">CAFÉ COLOMBIANO · DE ORIGEN</span>
-          <h1 id="home-hero-title">El café también<br /><em>tiene paisaje.</em></h1>
-          <p>Una selección para explorar, preparar y compartir, a tu propio ritmo.</p>
+          <span className="eyebrow">CAFÉ COLOMBIANO · CAFÉ LA LOMA</span>
+          <h1 id="home-hero-title">La montaña<br />se vuelve <em>café.</em></h1>
+          <p>Café La Loma, para acompañar los momentos que se comparten alrededor de una taza.</p>
           <button className="hero-cta" onClick={scrollToCatalog}>
-            Explorar la selección <span aria-hidden="true">↘</span>
+            Descubrir la selección <span aria-hidden="true">↘</span>
           </button>
-          <span className="hero-index">01 <i /> CAFÉ LA LOMA · COLOMBIA</span>
+          <span className="hero-index">01 <i /> PAISAJE · CAFÉ · RITUAL</span>
         </div>
         <div className="hero-visual">
           <BrandArtwork />
-          <span className="hero-art-caption">Una lectura gráfica del empaque de referencia</span>
-          <span className="hero-coordinate" aria-hidden="true">LA LOMA<br />COLOMBIA</span>
         </div>
       </section>
 
       <div className="home-rule" aria-hidden="true">
-        <span>CAFÉ LA LOMA</span><span>UNA HISTORIA EN CADA PREPARACIÓN</span><span>01 — 03</span>
+        <span>CAFÉ LA LOMA</span><span>PAISAJE · ORIGEN · RITUAL</span><span>01 — 04</span>
       </div>
+
+      <section className="packaging-note" aria-labelledby="packaging-note-title">
+        <div className="packaging-note-copy">
+          <span className="eyebrow">02 · CONCEPTO DE EMPAQUE</span>
+          <h2 id="packaging-note-title">Una misma silueta.<br /><em>Dos presentaciones.</em></h2>
+          <p>El empaque oscuro deja que la identidad de La Loma y su línea de montaña sean protagonistas.</p>
+        </div>
+        <div className="packaging-note-details">
+          <div className="packaging-size">
+            <strong>250 g</strong>
+            <span>Caturra · molido</span>
+          </div>
+          <div className="packaging-size">
+            <strong>500 g</strong>
+            <span>Caturra · molido</span>
+          </div>
+          <p>Mockups visuales basados en las referencias compartidas. Presentaciones y disponibilidad por confirmar.</p>
+        </div>
+      </section>
 
       <section id="catalogo" className="catalog-section">
         <div className="section-heading">
           <div className="section-title-wrap">
-            <span className="chapter-number">02</span>
+            <span className="chapter-number">03</span>
             <div>
               <span className="eyebrow">LA SELECCIÓN</span>
               <h2>{tab === 'deals' ? 'Para volver a elegir' : 'Explora el café de La Loma'}</h2>
@@ -157,7 +174,7 @@ const Home = () => {
 
       <section className="origin-note" aria-labelledby="origin-note-title">
         <div className="origin-note-copy">
-          <span className="eyebrow">03 · UN MOMENTO PARA COMPARTIR</span>
+          <span className="eyebrow">04 · UN MOMENTO PARA COMPARTIR</span>
           <h2 id="origin-note-title">El café se descubre<br /><em>paso a paso.</em></h2>
           <p>Al elegirlo, al prepararlo, al compartirlo. Encuentra tu próxima taza en la selección.</p>
           <button className="origin-note-link" onClick={scrollToCatalog}>
