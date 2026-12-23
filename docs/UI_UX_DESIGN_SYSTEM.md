@@ -31,7 +31,7 @@ The app has no customer-facing admin route. This redesign keeps the existing rou
 - **Personality:** Grounded, tactile, observant, and quietly premium.
 - **Palette:** Warm paper `#EEE9DF`, soft ivory `#F8F5EE`, charcoal `#252821`, forest `#29312A`, copper `#A14E34`, and sunrise gold `#E8B451`.
 - **Typography:** Fraunces for expressive editorial headlines; DM Sans for clear product, navigation, and checkout information.
-- **Layout:** Full-bleed landscape opening, numbered chapters, restrained rules, open product rows, and a warm-paper packaging note. No repetitive rounded-card template.
+- **Layout:** Full-bleed landscape opening, numbered chapters, restrained rules, and open product rows. No repetitive rounded-card template.
 - **Imagery and products:** An original sunrise landscape and package mockups translate the supplied references without reusing watermarked landscape photos. The same `BrandMark` component appears in the header, footer, and pouch. Actual catalog images remain dynamic and unchanged; mockup sizes are clearly marked as unconfirmed.
 - **Why it fits:** The gold-lit peaks and black pouch carry the reference imagery into the storefront, while the shared mountain mark makes the identity consistent and shopping details stay clear.
 

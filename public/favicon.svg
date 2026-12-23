@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#713c28"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d7b68f" stroke-width="1.5"/><text x="32" y="39" fill="#f7f3ec" font-family="Georgia,serif" font-size="20" font-weight="bold" text-anchor="middle">LL</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+  <rect width="52" height="52" rx="8" fill="#eee9df" />
+  <g fill="none" stroke="#a14e34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m4 35 3-1.6 2.5-1.1 2.3-1.8 2.1-1.4 1.1.3 2-1.1 2.1-2 1.3.2 1.4-1 1.3-1.5 1-.4 1.2-1.6 1-.6.7-1.1 1-.6.8-1.4 1.1 1.5.8.6.7 1.1 1 .3.8 1.2 1 .4 1.1 1 1.4.4 1.2 1 1.5.6 1.4 1.2 1.3.7 1.4 1.3 1.5.8 1.6 1.3 2.2 1.4 2.4 1.5" />
+    <path d="m36.5 27.5 2.4-.8 2.1-.9 1.4.4 1.7 1.3 2.1 1.3 1.8 1.4" />
+  </g>
+</svg>
