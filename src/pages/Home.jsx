@@ -107,7 +107,7 @@ const Home = () => {
         <div className="hero-copy">
           <span className="eyebrow">CAFÉ COLOMBIANO · CAFÉ LA LOMA</span>
           <h1 id="home-hero-title">La montaña<br />se vuelve <em>café.</em></h1>
-          <p>Café La Loma, para acompañar los momentos que se comparten alrededor de una taza.</p>
+          <p>Descubre Café La Loma: café colombiano en grano y molido. Explora nuestra selección y consulta las presentaciones disponibles.</p>
           <button className="hero-cta" onClick={scrollToCatalog}>
             Descubrir la selección <span aria-hidden="true">↘</span>
           </button>

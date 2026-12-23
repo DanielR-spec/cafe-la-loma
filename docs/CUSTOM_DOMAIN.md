@@ -22,3 +22,20 @@ and enable HTTPS after GitHub verifies the DNS records.
 For production authentication and checkout, add `https://cafelaloma.co` to the
 Supabase Auth redirect allowlist and the checkout function's `ALLOWED_ORIGINS`.
 Retain the old GitHub Pages origin temporarily if it is still used.
+
+## Search visibility
+
+The homepage includes a canonical URL, descriptive metadata, and basic
+organization and website structured data. Its initial HTML includes the same
+introductory text shown by the app so crawlers can read it before JavaScript
+renders. Keep those texts and the homepage title in sync when editing them.
+
+In Google Search Console, verify ownership of `cafelaloma.co`, submit
+`https://cafelaloma.co/sitemap.xml`, and request indexing for the homepage.
+Monitor indexing and search performance there; submission does not guarantee
+indexing or ranking.
+
+The app currently uses hash routes. Search engines generally do not treat URL
+fragments as separate pages, so the sitemap only lists the homepage. Indexable
+product pages require crawlable, non-fragment URLs with reliable page content
+and hosting support for direct requests; do not add hash routes to the sitemap.

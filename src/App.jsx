@@ -22,7 +22,7 @@ if (typeof window !== 'undefined' && /^#error=.*error_code=/.test(window.locatio
 }
 
 const titles = {
-  '/': 'Café La Loma — Café colombiano de origen',
+  '/': 'Café La Loma — Café colombiano en grano y molido',
   '/checkout': 'Tu carrito — Café La Loma',
   '/track': 'Rastrea tu pedido — Café La Loma',
   '/account': 'Mi cuenta — Café La Loma',
