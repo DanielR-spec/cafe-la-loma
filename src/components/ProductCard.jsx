@@ -79,16 +79,17 @@ const ProductCard = ({ product }) => {
 
           {product.isSuperDeal ? (
             <div className="badge badge-super">
-              🔥 OFERTA {discountPercent > 0 ? `-${discountPercent}%` : ''}
+              OFERTA {discountPercent > 0 ? `· ${discountPercent}%` : ''}
             </div>
           ) : product.isTrending ? (
             <div className="badge badge-trending">
-              📈 TENDENCIA
+              TENDENCIA
             </div>
           ) : null}
         </Link>
 
         <div className="product-info">
+          <span className="product-category">{product.categoria || 'Café'}</span>
           <h3 className="product-name">{computedName}</h3>
 
           {Array.isArray(product.variations) && product.variations.length > 1 && (
@@ -131,7 +132,7 @@ const ProductCard = ({ product }) => {
                 addToCart(mergedProduct);
               }}
             >
-              Agregar al Carrito
+              Agregar
             </button>
           </div>
         </div>

@@ -1,0 +1,98 @@
+.account-page {
+  display: grid;
+  min-height: 64vh;
+  place-items: center;
+  padding-top: 54px;
+  padding-bottom: 62px;
+}
+
+.account-panel {
+  width: min(100%, 510px);
+  padding: 38px 40px;
+  border: 1px solid var(--border-color);
+  background: var(--surface);
+}
+
+.account-title {
+  margin: 10px 0 14px;
+  color: var(--text-primary);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  letter-spacing: -.04em;
+}
+
+.account-panel > p,
+.account-email {
+  color: var(--text-secondary);
+  font-size: .87rem;
+  line-height: 1.65;
+}
+
+.account-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.account-field {
+  display: grid;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: .76rem;
+  font-weight: 600;
+}
+
+.account-field .form-input {
+  min-height: 46px;
+  font-size: .86rem;
+}
+
+.account-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.account-secondary {
+  display: block;
+  min-height: 44px;
+  margin-top: 9px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-color);
+  font-size: .79rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.account-secondary:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-feedback,
+.account-notice {
+  margin-top: 15px;
+  padding: 12px 13px;
+  border-left: 2px solid var(--accent-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.account-panel > .account-submit {
+  margin-top: 24px;
+}
+
+@media (max-width: 520px) {
+  .account-page {
+    min-height: 58vh;
+    padding-top: 30px;
+    padding-bottom: 42px;
+  }
+
+  .account-panel {
+    padding: 28px 22px;
+  }
+}

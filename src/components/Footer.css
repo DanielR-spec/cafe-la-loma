@@ -1,1 +1,96 @@
-.footer{background:#33271f;color:#efe5d9;margin-top:45px;padding:46px 0 22px}.footer-container{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.footer-brand{display:flex;align-items:center;gap:14px}.footer-brand .logo-seal{background:#efe5d9;color:#713c28;outline-color:#efe5d9;border-color:#c69b70}.footer-logo{font:600 1.5rem 'Playfair Display',serif;color:#fff8ee}.footer-contact{justify-self:end;text-align:right;color:#d6c7b8;font-size:.84rem}.footer-email{display:inline-block;margin-top:4px;color:#e7c59f}.footer-copyright{grid-column:1/-1;border-top:1px solid #ffffff24;padding-top:18px;margin-top:20px;color:#bdae9f;font-size:.72rem}@media(max-width:600px){.footer-container{grid-template-columns:1fr}.footer-contact{justify-self:start;text-align:left}.footer-copyright{grid-column:1}}
+.footer {
+  position: relative;
+  overflow: hidden;
+  margin-top: 70px;
+  background: #252a24;
+  color: #f4f0e8;
+}
+
+.footer-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: center;
+  padding-top: 38px;
+  padding-bottom: 22px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-mark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  color: #dca45e;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.footer-logo {
+  color: #f8f5ee;
+  font: 600 1.35rem var(--font-display);
+}
+
+.footer-brand p {
+  margin-top: 4px;
+  color: #bdbdae;
+  font-size: .54rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.footer-contact {
+  justify-self: end;
+  text-align: right;
+  color: #d0cfc3;
+  font-size: .82rem;
+}
+
+.footer-email {
+  display: inline-block;
+  margin-top: 6px;
+  color: #e5b673;
+}
+
+.footer-email:hover {
+  color: #fff;
+}
+
+.footer-copyright {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(248, 245, 238, .18);
+  color: #bdbdae;
+  font-size: .69rem;
+}
+
+@media (max-width: 600px) {
+  .footer {
+    margin-top: 48px;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .footer-contact {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .footer-copyright {
+    grid-column: 1;
+  }
+}

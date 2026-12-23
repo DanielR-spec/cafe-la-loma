@@ -1,25 +1,20 @@
 .product-card {
   display: flex;
+  min-width: 0;
   height: 100%;
-  overflow: hidden;
   flex-direction: column;
-  border: 1px solid rgba(65, 45, 31, .1);
-  border-radius: 14px;
-  background: #fffdf9;
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-
-.product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 16px 35px rgba(63, 43, 28, .13);
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
 }
 
 .product-image-container {
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 1.17;
-  background: #e8ded0;
+  aspect-ratio: 1.12;
+  background: #ded6c7;
   color: inherit;
 }
 
@@ -29,11 +24,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .55s ease;
+  transition: transform .45s ease;
 }
 
-.product-card:hover .product-image {
-  transform: scale(1.045);
+.product-image-container:hover .product-image {
+  transform: scale(1.025);
 }
 
 .product-image-placeholder {
@@ -42,75 +37,81 @@
   min-height: 180px;
   place-items: center;
   color: var(--text-secondary);
-  font-size: .85rem;
+  font-size: .78rem;
 }
 
 .badge {
   position: absolute;
-  top: 13px;
-  left: 13px;
-  padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  background: #f5e9d6;
-  color: #704027;
-  font-size: .65rem;
+  top: 12px;
+  left: 12px;
+  padding: 6px 9px;
+  border: 1px solid rgba(37, 40, 33, .16);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: .59rem;
   font-weight: 700;
-  letter-spacing: .04em;
+  letter-spacing: .08em;
 }
 
 .badge-super {
-  background: #743d29;
-  color: #fff;
+  border-color: var(--accent-color);
+  background: var(--accent-color);
+  color: #fffaf2;
 }
 
 .badge-trending {
-  background: #dbbd97;
-  color: #432b1d;
+  background: #e4ddcf;
+  color: var(--text-primary);
 }
 
 .product-info {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 17px 18px 19px;
+  padding: 17px 1px 18px;
+}
+
+.product-category {
+  margin-bottom: 7px;
+  color: var(--accent-color);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
 }
 
 .product-name {
-  margin: 0 0 8px;
-  color: #34261e;
-  font: 600 1.13rem/1.35 var(--font-display);
+  margin: 0 0 10px;
+  color: var(--text-primary);
+  font: 500 1.37rem/1.25 var(--font-display);
 }
 
 .product-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px 12px;
   margin-top: 2px;
 }
 
 .product-options span {
-  padding: 4px 8px;
-  border: 1px solid #dfd2c3;
-  border-radius: var(--radius-pill);
   color: var(--text-secondary);
-  font-size: .68rem;
-  font-weight: 700;
+  font-size: .69rem;
 }
 
 .product-stock {
-  margin-top: 9px;
-  color: #743d29;
+  margin-top: 10px;
+  color: var(--success);
   font-size: .72rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .product-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 9px;
+  gap: 10px;
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: 19px;
 }
 
 .price-container {
@@ -121,43 +122,44 @@
 
 .price-before {
   color: var(--text-tertiary);
-  font-size: .72rem;
+  font-size: .71rem;
   text-decoration: line-through;
 }
 
 .price-current {
-  color: #713c28;
-  font-size: 1.03rem;
+  color: var(--text-primary);
+  font-size: .98rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .product-variant {
   color: var(--text-secondary);
-  font-size: .75rem;
+  font-size: .72rem;
 }
 
 .add-to-cart-btn {
-  min-height: 44px;
+  min-height: 43px;
   padding: 8px 13px;
-  border: 1px solid #d8c7b7;
-  border-radius: var(--radius-pill);
-  color: #713c28;
-  font-size: .72rem;
-  font-weight: 700;
+  border: 1px solid var(--text-primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: .73rem;
+  font-weight: 600;
   white-space: nowrap;
-  transition: all .2s;
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.add-to-cart-btn:hover {
-  border-color: #743d29;
-  background: #743d29;
-  color: #fff;
+.add-to-cart-btn:hover:not(:disabled) {
+  background: var(--text-primary);
+  color: var(--surface);
 }
 
 @media (max-width: 460px) {
   .product-info {
-    padding: 13px;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .product-footer {

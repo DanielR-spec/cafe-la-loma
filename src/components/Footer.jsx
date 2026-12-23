@@ -1,20 +1,25 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import BrandMark from './BrandMark';
 import './Footer.css';
 
 const Footer = () => {
   return (
-    <footer className="footer animate-fade-in">
+    <footer className="footer">
       <div className="page-container footer-container">
-        <div className="footer-brand"><span className="logo-seal">LL</span><h2 className="footer-logo">Café La Loma</h2></div>
-        
+        <div className="footer-brand">
+          <BrandMark className="footer-mark" />
+          <div><h2 className="footer-logo">Café La Loma</h2><p>CAFÉ COLOMBIANO · DE ORIGEN</p></div>
+        </div>
+
         <div className="footer-contact">
-          <p>Café colombiano, momentos para compartir.</p>
+          <p>Una buena taza también se comparte.</p>
           <Link to="/track" className="footer-email">Consulta el estado de tu pedido</Link>
         </div>
 
         <div className="footer-copyright">
-          &copy; {new Date().getFullYear()} Café La Loma. Cultivado con cariño en Colombia.
+          <span>&copy; {new Date().getFullYear()} Café La Loma</span>
+          <span>Colombia</span>
         </div>
       </div>
     </footer>

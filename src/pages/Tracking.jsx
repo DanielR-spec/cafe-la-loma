@@ -71,52 +71,51 @@ const Tracking = () => {
 
   if (!trackingCode) {
     return (
-      <main className="page-container tracking-container animate-fade-in" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <div className="tracking-search-glass glass-panel" style={{ maxWidth: '500px', width: '100%', textAlign: 'center', padding: '3rem 2rem' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📦</div>
-          <h1 className="tracking-title text-gradient" style={{ marginBottom: '1rem' }}>Rastrea tu Pedido</h1>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
+      <main className="page-container tracking-container">
+        <section className="tracking-search">
+          <span className="eyebrow">SEGUIMIENTO</span>
+          <h1 className="tracking-title">Sigue el recorrido<br /><em>de tu pedido.</em></h1>
+          <p>
             Ingresa el código de seguimiento que aparece en la confirmación de tu pedido.
           </p>
-          <form onSubmit={handleSearch} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <form onSubmit={handleSearch} className="tracking-search-form">
             <input
               type="text"
               className="form-input"
-              style={{ textAlign: 'center', fontSize: '1.2rem', padding: '1rem', letterSpacing: '1px' }}
               aria-label="Código de seguimiento"
-              placeholder="Ej: TEST-1234... o ORD-..."
+              placeholder="Código de seguimiento"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
               required
             />
-            <button type="submit" className="checkout-btn" style={{ width: '100%', marginTop: '0.5rem' }}>
-              Buscar Pedido
+            <button type="submit" className="checkout-btn">
+              Consultar pedido <span aria-hidden="true">→</span>
             </button>
           </form>
-        </div>
+        </section>
       </main>
     );
   }
 
   if (loading) {
     return (
-      <div className="page-container tracking-loading">
+      <main className="page-container tracking-container tracking-loading">
         <div className="loader"></div>
         <p>Buscando detalles de tu pedido...</p>
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="page-container tracking-error">
-        <div className="glass-panel error-card">
-          <div className="error-icon">⚠️</div>
-          <h2 className="error-title">¡Ups!</h2>
+      <main className="page-container tracking-container tracking-error">
+        <section className="error-card">
+          <span className="eyebrow">SEGUIMIENTO</span>
+          <h1 className="error-title">No fue posible consultar el pedido</h1>
           <p role="alert">{error}</p>
-          <Link to="/" className="back-btn">Volver a la Tienda</Link>
-        </div>
-      </div>
+          <Link to="/track" className="back-btn">Intentar con otro código</Link>
+        </section>
+      </main>
     );
   }
 
@@ -127,8 +126,8 @@ const Tracking = () => {
     : JSON.parse(order.items_json || '[]');
 
   return (
-    <main className="page-container tracking-container animate-fade-in">
-      <div className="tracking-content glass-panel">
+    <main className="page-container tracking-container">
+      <section className="tracking-content">
         <div className="tracking-header">
           <div className="status-badge" data-status={order.status} role="status">
             {statusMap[order.status] || order.status}
@@ -139,7 +138,7 @@ const Tracking = () => {
 
         <div className="tracking-grid">
           <div className="tracking-main">
-            <h3 className="section-subtitle">Productos</h3>
+            <h2 className="section-subtitle">Productos</h2>
             <div className="tracking-items">
               {items.map((item, idx) => (
                 <div key={idx} className="tracking-item">
@@ -170,7 +169,7 @@ const Tracking = () => {
 
           <div className="tracking-sidebar">
             <div className="info-block">
-              <h3 className="section-subtitle">Código de Seguimiento</h3>
+              <h2 className="section-subtitle">Código de seguimiento</h2>
               <code className="tracking-code-display">{order.tracking_code}</code>
             </div>
           </div>
@@ -179,7 +178,7 @@ const Tracking = () => {
         <div className="tracking-footer">
           <Link to="/" className="back-btn">Continuar comprando</Link>
         </div>
-      </div>
+      </section>
     </main>
   );
 };

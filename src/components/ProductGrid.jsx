@@ -12,9 +12,10 @@ const ProductGrid = ({ products }) => {
 
   return (
     <div className="product-grid">
-      {products.map(product => (
+      {products.map((product, index) => (
         product.isPreview ? (
           <article className="catalog-preview glass-panel" key={product.id}>
+            <span className="product-preview-index">{String(index + 1).padStart(2, '0')}</span>
             <span className="eyebrow">{product.categoria}</span>
             <h3>{product.nombre}</h3>
             <p>{product.description}</p>

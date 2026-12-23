@@ -1,8 +1,8 @@
-# Café La Loma UI/UX audit and design system
+# Café La Loma — brand direction and design system
 
 ## Product and journey map
 
-The current app is a React 19/Vite storefront using React Router's hash router, Supabase for the live catalog, authentication and orders, and hosted payment providers. Its customer-facing routes are:
+The customer-facing app is a React/Vite storefront using React Router's hash router. Supabase supplies the published catalog, authentication, and orders. Checkout remains disabled until its payment integration is ready and verified.
 
 | Route | User goal | Primary action |
 | --- | --- | --- |
@@ -11,80 +11,103 @@ The current app is a React 19/Vite storefront using React Router's hash router, 
 | `/account` | Sign in, create an account or recover access | Complete the selected account action |
 | `/track` and `/track/:trackingCode` | Find an order and understand its status | Search by tracking code |
 
-No administrative route or admin role is exposed in the current frontend; the design pass stays focused on the live customer journey.
+The app has no customer-facing admin route. This redesign keeps the existing routes and checkout/authentication behavior.
 
-## Audit highlights
+## Audit and content constraints
 
-- On small screens the header previously hid every navigation link, including account and order tracking.
-- The homepage already had a clear editorial coffee identity, but filter, input, button and status treatments were not consistently based on shared tokens.
-- Product details were opened by clicking an image wrapper that was not keyboard-operable.
-- The order-tracking status styles targeted mostly uppercase values while the app commonly receives lowercase order statuses.
-- The cart used a heavy blurred overlay, a scaling hover effect and a blue-tinted checkout shadow that conflicted with its warm palette. Its empty-state illustration also had a click handler despite having no useful action.
-- The mobile hero's origin note competed with the call to action; the product grid also kept a desktop-sized minimum card width.
-- Catalog content currently distinguishes whole-bean and ground coffee and lists 250 g / 500 g options. Roast and grind details still say “por confirmar”; confirm these operational facts before removing those caveats or presenting raw/green coffee as a product.
+- The previous homepage relied on a generic stock-coffee hero and repetitive product cards, making the brand interchangeable with a typical storefront.
+- The product reference image shows a dark pouch with a pressed mountain motif; the landscape images share a warm, high-altitude mood. Those references guide the illustration, palette, and visual rhythm. They are not inserted as product photography.
+- The header and footer brand mark uses an illustrated mountain ridgeline adapted from the earlier packaging concept; it is not a verified geographic survey.
+- Catalog images and descriptions continue to come from their existing source. Missing product photography remains explicitly identified rather than replaced with an unapproved image.
+- The fallback catalog distinguishes raw coffee from planned roasted presentations. Its sample prices and availability caveats remain data, not new claims. Supabase stays the live catalog source when configured.
+- Do not add unverified farm details, coordinates, awards, certifications, tasting notes, or inventory claims.
 
-## Three visual directions
+## Creative directions considered
 
-1. **Origen contemporáneo — recommended.** Keep the existing warm, editorial character, refine it with quieter surfaces, clear espresso-colored actions and restrained terracotta accents. DM Sans remains practical for shopping details; Playfair Display supplies a subtle origin/story cue. This builds on the recognizable current storefront rather than imposing a new identity.
-2. **Taller de tostión.** Use deeper cacao surfaces, copper accents and more immersive product photography. It could feel premium, but would make long product and checkout flows denser and require extra contrast care.
-3. **Mercado limpio.** Use white surfaces, graphite text and a brighter botanical accent with a highly functional sans-serif system. It would scan well, but risks making an origin-led coffee brand feel generic.
+### 1. La Loma topográfica — implemented
 
-## Tokens
+- **Concept:** A field journal drawn from the contours of a mountain and the embossed linework on the pouch.
+- **Personality:** Grounded, tactile, observant, and quietly premium.
+- **Palette:** Warm paper `#EEE9DF`, soft ivory `#F8F5EE`, charcoal `#252821`, forest `#29312A`, copper `#A14E34`, and harvest gold `#E0AB69`.
+- **Typography:** Fraunces for expressive editorial headlines; DM Sans for clear product, navigation, and checkout information.
+- **Layout:** Asymmetrical editorial opening, numbered chapters, restrained rules, open product rows, and a darker landscape interlude. No repetitive rounded-card template.
+- **Imagery and products:** An original contour-line SVG and clearly labelled packaging illustration translate the supplied references. Actual catalog images remain dynamic and unchanged. Product options, price, and availability remain explicit.
+- **Why it fits:** The contours link the mountain and package references into a recognizable brand motif, while the restrained shopping controls keep commerce clear.
 
-The initial implementation is a light theme: the storefront is product- and content-focused, so a dark mode would add maintenance without improving its primary use case.
+### 2. Tostión nocturna
+
+- **Concept:** Treat the matte-black pouch as a night-sky object.
+- **Personality:** Dramatic, intimate, and high-end.
+- **Palette:** Near-black, deep forest, muted brass, and warm chalk.
+- **Typography:** Restrained grotesk interface with compact editorial serif accents.
+- **Layout:** Dark immersive product chapters, larger product imagery, and high-contrast purchase controls.
+- **Imagery and products:** Requires approved low-light product photography; packages and variants take center stage.
+- **Trade-off:** Distinctive, but a dark canvas across forms and checkout would be denser and require more contrast and mobile care.
+
+### 3. Mercado de altura
+
+- **Concept:** A bright, contemporary market journal for discovering coffee.
+- **Personality:** Open, lively, and approachable.
+- **Palette:** Sky, leaf green, warm white, and a sparing cobalt accent.
+- **Typography:** Bold humanist sans-serif with straightforward numeric product labels.
+- **Layout:** Landscape-led editorial chapters and open, scan-friendly product lists.
+- **Imagery and products:** Sunlit, owner-approved landscape photography and clearly compared formats.
+- **Trade-off:** Friendly and legible, but less connected to the dark embossed packaging reference.
+
+## Design tokens
+
+The storefront uses one light theme to keep coffee imagery, forms, and long checkout details readable. Color is reserved for brand emphasis and semantic status; typography and spacing establish most of the hierarchy.
 
 | Role | Token | Value |
 | --- | --- | --- |
-| Page background | `--bg-primary` | `#F7F3EC` |
-| Soft surface | `--bg-secondary` | `#EEE7DC` |
-| Raised surface | `--surface` / `--card-bg` | `#FFFDF9` |
-| Primary text | `--text-primary` | `#30251F` |
-| Secondary text | `--text-secondary` | `#766B60` |
-| Muted text | `--text-tertiary` | `#796D62` |
-| Primary action | `--accent-color` | `#82442D` |
-| Hover action | `--accent-hover` | `#633522` |
-| Border | `--border-color` | `rgba(65, 45, 31, .14)` |
-| Success / warning / error | `--success`, `--warning`, `--error` | `#356B4C`, `#946019`, `#A34032` |
+| Page paper | `--bg-primary` | `#EEE9DF` |
+| Secondary paper | `--bg-secondary` | `#E4DDCF` |
+| Deep paper | `--bg-tertiary` | `#D8CEBD` |
+| Raised surface | `--surface` / `--card-bg` | `#F8F5EE` |
+| Primary text | `--text-primary` | `#252821` |
+| Secondary text | `--text-secondary` | `#575A51` |
+| Muted text | `--text-tertiary` | `#606259` |
+| Brand copper | `--accent-color` | `#A14E34` |
+| Hover copper | `--accent-hover` | `#793A29` |
+| Forest panel | component token | `#29312A` |
+| Harvest detail | component token | `#E0AB69` |
+| Border | `--border-color` | `rgba(37, 40, 33, .16)` |
+| Success / warning / error | `--success`, `--warning`, `--error` | `#3D6047`, `#946622`, `#963F32` |
 
-Typography uses DM Sans for interface and body copy and Playfair Display for editorial headings. The shared scale is 12, 14, 16, 20, 24 and 32 px (`--text-xs` through `--text-2xl`); display headings may use responsive `clamp()` values where needed.
+Typography uses DM Sans for UI and body text and Fraunces for display headings. Shared spacing follows a 4 px base: 4, 8, 12, 16, 24, 32, 48, and 64 px (`--space-1` through `--space-8`). Corners stay nearly square for buttons and product rows, with 8–12 px reserved for utility surfaces.
 
-Spacing is a 4 px base scale: 4, 8, 12, 16, 24, 32, 48 and 64 px (`--space-1` through `--space-8`). Shared radii are 8, 12 and 18 px, with a pill radius reserved for compact filters and primary actions.
+## Components and interaction rules
 
-## Reusable UI and interaction rules
+- **Brand mark:** A reusable mountain-line SVG anchors the header and footer.
+- **Navigation:** Desktop links remain visible; a labeled mobile disclosure preserves store, favorites, account, and order tracking.
+- **Actions:** Charcoal primary actions, copper hover emphasis, and quiet underlined secondary actions. Tap targets remain at least 44 px.
+- **Forms:** Consistent labeled inputs, visible keyboard focus, disabled state, and clear status/error feedback.
+- **Catalog:** Dynamic product images and prices remain intact. Preview items use open, numbered editorial rows instead of generic white cards. Search, category filters, favorites, and product links remain available.
+- **Product detail:** The existing dialog, variation selection, Escape handling, and add-to-cart behavior are preserved.
+- **Cart:** The drawer remains a dialog with quantity controls, removal, totals, and the checkout path; empty and populated states use the new system.
+- **Checkout:** Order summary, shipping form, payment-provider selection, payment return state, and secure hosted redirect remain unchanged functionally.
+- **Account and tracking:** Existing Supabase authentication, recovery, order lookup, status labels, and tracking links are preserved.
+- **Motion and focus:** Transitions remain brief; global `prefers-reduced-motion` support and visible focus styles are retained.
 
-- **Navigation:** persistent desktop links; a labeled, expandable mobile menu preserves all destinations. Current destinations receive a quiet surface state.
-- **Actions:** espresso primary buttons; secondary actions remain quiet. Disabled controls are visibly disabled.
-- **Inputs:** consistent surface, border, placeholder and focus treatment; minimum 44 px control height.
-- **Catalog:** shared responsive product grid, product cards with real links to details, clear price hierarchy, and visible presentation/weight information.
-- **Product details:** the existing modal retains variation selection and add-to-cart behavior; Escape closes it.
-- **Cart:** a restrained drawer, clear quantity controls, Spanish accessible labels and a direct path to checkout.
-- **Order states:** semantic status colors remain subdued and cover lowercase as well as legacy uppercase values.
-- **Feedback:** existing loading, empty and error messages are retained; errors use alert semantics where appropriate. Focus indicators are visible, and global motion is reduced for `prefers-reduced-motion`.
+## Responsive behavior
 
-## Responsive guidance
+- **Wide desktop:** Constrained 1360 px page width, asymmetric hero, two-column editorial catalog, and two-column checkout.
+- **Tablet:** Hero and content reflow before navigation becomes crowded; forms and order details collapse to a single column at narrow widths.
+- **Mobile:** All destinations remain available from the menu; the hero stacks artwork below its text, the catalog becomes a single column, and checkout/account/tracking controls remain full-width and touch-friendly.
+- **Narrow phones:** Brand lockup simplifies to avoid horizontal scrolling; the page is checked down to a 320 px viewport.
 
-- **Wide desktop:** constrain reading content to the existing 1240 px page width; use multi-column product browsing and the two-column checkout layout.
-- **Tablet / narrow desktop:** keep navigation available and allow checkout/order details to collapse when columns become tight.
-- **Mobile:** expose all navigation from the menu, keep search and category controls reachable, use two product columns where cards remain legible (one below 370 px), stack checkout and tracking details, and prevent horizontal page scrolling.
-- Keep tap targets at least 44 px when adding or revisiting interactive controls. Preserve keyboard access and visible focus at every size.
-
-## Implemented pass and comparison
+## Before / after
 
 | Before | After |
 | --- | --- |
-| Mobile header hid store, favorites, account and order links | Added an accessible mobile menu while retaining desktop navigation |
-| Product-image click depended on a non-semantic `div` | Product details open through a keyboard-operable link |
-| Product grid could remain one desktop-width column on phones | Two-column mobile catalog with a single-column fallback on very narrow screens |
-| Hero support note could overlap the mobile CTA | Repositioned the note below the CTA on mobile |
-| Order-state styling missed common lowercase values | Added subdued semantic styles for current and legacy status values |
-| Focus and form controls had no shared global treatment | Added shared input and focus states, disabled states and reduced-motion support |
-| Cart hover and checkout styling used stronger effects/colors than the rest of the shop | Reduced backdrop, hover movement and shadow intensity; translated cart action labels |
+| Generic coffee-stock photo and text-over-image banner | Brand-specific topographic illustration and an asymmetric editorial hero |
+| Repeated rounded product cards and pill controls | Open numbered preview rows, clearer product hierarchy, and restrained rectangular actions |
+| Header used a generic circular initials seal | Shared mountain-line brand mark and more legible cart action |
+| Cart, checkout, account, and tracking used inconsistent card treatments | Shared paper/charcoal/copper system across the complete customer journey |
+| Missing photos could fall back to a third-party placeholder | Missing catalog imagery is handled without an external placeholder |
 
-## Priorities and remaining review
+## Validation and remaining work
 
-1. Confirm the final SKU, roast, grind, availability and raw/green-coffee assortment, then make those distinctions explicit in product data and product detail copy.
-2. Keep validating the complete cart → shipping → hosted payment → return/tracking journey against configured Supabase and payment-provider credentials; the local UI pass does not perform a real payment.
-3. Consider a full dialog focus trap/return-focus treatment for the cart and product modal in a dedicated accessibility pass.
-4. Revisit the design if an authenticated operations/admin interface is added; none is present in the current route map.
+The changes are UI-only: routes, catalog queries, cart data, Supabase auth/order access, checkout validation, and hosted payment integration were not replaced. The storefront was checked at desktop, tablet, 390 px, and 320 px widths, including the mobile menu and the account, checkout, and tracking routes. Automated validation is `npm run check` and `npm test`.
 
-This is an incremental storefront refinement, not a replacement of the app's business logic or payment integrations.
+Catalog photography still needs owner-approved product images. The reference pouch illustration is art direction, not a substitute for a verified product image. Complete payment and email workflows still require configured provider credentials and end-to-end testing; a visual redesign does not certify those integrations.

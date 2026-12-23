@@ -59,29 +59,32 @@ const Cart = () => {
         <div className="cart-content">
           {cartItems.length === 0 ? (
             <div className="empty-cart">
-              <svg 
-                xmlns="http://www.w3.org/2000/svg" 
-                width="64" 
-                height="64" 
-                viewBox="0 0 24 24" 
-                fill="none" 
-                stroke="currentColor" 
-                strokeWidth="1" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                style={{ margin: '0 auto 1.5rem', display: 'block', opacity: 0.3 }}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="64"
+                height="64"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
                 <path d="M3 6h18"/>
                 <path d="M16 10a4 4 0 0 1-8 0"/>
               </svg>
-              <p style={{ color: 'var(--text-secondary)', textAlign: 'center', marginTop: '4rem' }}>Tu carrito está vacío</p>
+              <p>Tu carrito está vacío</p>
+              <span>Explora la selección para encontrar tu próxima taza.</span>
             </div>
           ) : (
             <ul className="cart-items">
               {cartItems.map(item => (
                 <li key={item.id} className="cart-item">
-                  <img src={item.img || 'https://via.placeholder.com/80'} alt={getProductName(item)} className="cart-item-img" />
+                  {item.img
+                    ? <img src={item.img} alt={getProductName(item)} className="cart-item-img" />
+                    : <div className="cart-item-img-placeholder" aria-hidden="true" />}
                   <div className="cart-item-details">
                     <h4 className="cart-item-name">{getProductName(item)}</h4>
                     <span className="cart-item-price">{formatPrice(item.price)}</span>

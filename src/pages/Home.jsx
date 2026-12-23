@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
 import ProductModal from '../components/ProductModal';
+import BrandArtwork from '../components/BrandArtwork';
 import { fetchCatalog } from '../lib/marketplace';
 import { supabaseConfig } from '../lib/supabaseClient';
 import { catalogPreview } from '../lib/catalogPreview';
@@ -81,53 +82,101 @@ const Home = () => {
 
   return (
     <main className="page-container home-page">
-      <section className="hero-banner">
+      <section className="home-hero" aria-labelledby="home-hero-title">
         <div className="hero-copy">
-          <span className="eyebrow">CAFÉ COLOMBIANO · HECHO CON ORIGEN</span>
-          <h2>Hay lugares que<br /><em>se sienten como casa.</em></h2>
-          <p>Café de nuestras montañas, listo para acompañar tus mejores momentos.</p>
-          <button className="hero-cta" onClick={scrollToCatalog}>Descubre nuestros cafés <span>↘</span></button>
+          <span className="eyebrow">CAFÉ COLOMBIANO · DE ORIGEN</span>
+          <h1 id="home-hero-title">El café también<br /><em>tiene paisaje.</em></h1>
+          <p>Una selección para explorar, preparar y compartir, a tu propio ritmo.</p>
+          <button className="hero-cta" onClick={scrollToCatalog}>
+            Explorar la selección <span aria-hidden="true">↘</span>
+          </button>
+          <span className="hero-index">01 <i /> CAFÉ LA LOMA · COLOMBIA</span>
         </div>
-        <div className="hero-note"><span>DESDE LAS MONTAÑAS DE COLOMBIA</span><strong>Una buena taza<br />cambia el día.</strong></div>
+        <div className="hero-visual">
+          <BrandArtwork />
+          <span className="hero-art-caption">Una lectura gráfica del empaque de referencia</span>
+          <span className="hero-coordinate" aria-hidden="true">LA LOMA<br />COLOMBIA</span>
+        </div>
       </section>
+
+      <div className="home-rule" aria-hidden="true">
+        <span>CAFÉ LA LOMA</span><span>UNA HISTORIA EN CADA PREPARACIÓN</span><span>01 — 03</span>
+      </div>
 
       <section id="catalogo" className="catalog-section">
         <div className="section-heading">
-          <div><span className="eyebrow">SELECCIÓN DE LA CASA</span><h2>{tab === 'deals' ? 'Favoritos de temporada' : 'Un café para cada momento'}</h2></div>
-          <p>Café de nuestra finca.<br />Presentaciones por confirmar.</p>
+          <div className="section-title-wrap">
+            <span className="chapter-number">02</span>
+            <div>
+              <span className="eyebrow">LA SELECCIÓN</span>
+              <h2>{tab === 'deals' ? 'Para volver a elegir' : 'Explora el café de La Loma'}</h2>
+            </div>
+          </div>
+          <p>Formatos y disponibilidad se muestran<br />según la información publicada.</p>
         </div>
         <div className="catalog-toolbar">
-          <div className="category-filter" aria-label="Filtrar por categoría">
-            {categories.map(item => <button key={item} onClick={() => setSearchParams({ tab: 'categories', category: item })} className={`category-btn ${tab !== 'deals' && category === item ? 'active' : ''}`}>{item}</button>)}
+          <div className="category-filter" role="group" aria-label="Filtrar por categoría">
+            {categories.map(item => (
+              <button
+                key={item}
+                onClick={() => setSearchParams({ tab: 'categories', category: item })}
+                className={`category-btn ${tab !== 'deals' && category === item ? 'active' : ''}`}
+                aria-pressed={tab !== 'deals' && category === item}
+              >
+                {item}
+              </button>
+            ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div className="catalog-toolbar-controls">
             <input
               className="form-input"
               type="search"
               aria-label="Buscar productos"
-              placeholder="Buscar..."
+              placeholder="Buscar en la selección"
               value={searchText}
               onChange={event => setSearchText(event.target.value)}
-              style={{ minWidth: '180px', padding: '9px 12px' }}
             />
-            <button className={`deals-filter ${tab === 'deals' ? 'active' : ''}`} onClick={() => setSearchParams({ tab: 'deals' })}>Ver favoritos <span>↗</span></button>
+            <button
+              className={`deals-filter ${tab === 'deals' ? 'active' : ''}`}
+              onClick={() => setSearchParams({ tab: 'deals' })}
+              aria-pressed={tab === 'deals'}
+            >
+              Favoritos <span aria-hidden="true">↗</span>
+            </button>
           </div>
         </div>
         {catalogLoading ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--text-tertiary)' }}>Cargando catálogo...</div>
+          <div className="catalog-message" role="status">Cargando catálogo…</div>
         ) : (
           <>
-            {catalogError && (
-              <p style={{ marginTop: '1rem', color: 'var(--text-secondary)', fontSize: '.85rem' }}>
-                {catalogError}
-              </p>
-            )}
+            {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
             <ProductGrid products={visibleProducts} />
           </>
         )}
       </section>
 
-      <section className="origin-note"><span className="origin-mark">✳</span><div><span className="eyebrow">DEL CAMPO A TU TAZA</span><h2>El buen café empieza<br />con una buena historia.</h2><p>Desde nuestra finca compartimos el trabajo y el cuidado que hay detrás de cada grano.</p></div><a href="#catalogo">Conoce nuestra selección <span>→</span></a></section>
+      <section className="origin-note" aria-labelledby="origin-note-title">
+        <div className="origin-note-copy">
+          <span className="eyebrow">03 · UN MOMENTO PARA COMPARTIR</span>
+          <h2 id="origin-note-title">El café se descubre<br /><em>paso a paso.</em></h2>
+          <p>Al elegirlo, al prepararlo, al compartirlo. Encuentra tu próxima taza en la selección.</p>
+          <button className="origin-note-link" onClick={scrollToCatalog}>
+            Volver a la selección <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div className="origin-note-art" aria-hidden="true">
+          <svg viewBox="0 0 340 260" fill="none">
+            <path d="M-24 71c82-62 180-82 286-58 111 25 197 69 321 49" />
+            <path d="M-22 94C67 32 164 14 263 36c109 24 192 66 312 47" />
+            <path d="M-21 119c91-60 185-77 279-57 105 23 187 65 301 47" />
+            <path d="M-20 145c90-57 181-73 274-53 102 22 182 64 290 47" />
+            <path d="M-15 170c84-53 171-68 259-48 97 21 172 61 275 45" />
+            <path d="M-8 194c78-47 160-61 243-43 91 20 162 58 260 43" />
+            <path d="M-2 217c74-43 149-55 225-38 86 19 153 55 247 40" />
+          </svg>
+          <span>CAFÉ LA LOMA <i /> COLOMBIA</span>
+        </div>
+      </section>
       {selectedProduct && <ProductModal key={selectedProduct.id} product={{ ...selectedProduct, isProcessed: true }} onClose={() => navigate('/')} />}
     </main>
   );

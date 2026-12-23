@@ -1,31 +1,34 @@
 import React, { useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
+import BrandMark from './BrandMark';
 import './Header.css';
 
 const Header = () => {
   const { itemCount, isCartOpen, toggleCart } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const [menuState, setMenuState] = useState({ locationKey: location.key, open: false });
+  const menuOpen = menuState.locationKey === location.key && menuState.open;
   const menuToggleRef = useRef(null);
-  const closeMenu = () => setMenuOpen(false);
-  const { pathname, search } = useLocation();
+  const closeMenu = () => setMenuState({ locationKey: location.key, open: false });
+  const { pathname, search } = location;
   const currentTab = new URLSearchParams(search).get('tab') || 'categories';
   const isStoreActive = pathname === '/' && currentTab !== 'deals';
   const isFavoritesActive = pathname === '/' && currentTab === 'deals';
 
   return (
-    <header className="header glass-panel">
+    <header className="header">
       <div className="header-container page-container">
         <Link to="/" className="logo-link" onClick={closeMenu}>
-          <span className="logo-seal" aria-hidden="true">LL</span>
-          <span className="logo-lockup"><strong className="logo-text">Café La Loma</strong><small>CAFÉ COLOMBIANO DE ORIGEN</small></span>
+          <BrandMark className="logo-mark" />
+          <span className="logo-lockup"><strong className="logo-text">Café La Loma</strong><small>CAFÉ COLOMBIANO · DE ORIGEN</small></span>
         </Link>
         <nav
           className={`nav-links ${menuOpen ? 'is-open' : ''}`}
           aria-label="Navegación principal"
           onKeyDown={event => {
             if (event.key === 'Escape' && menuOpen) {
-              setMenuOpen(false);
+              setMenuState({ locationKey: location.key, open: false });
               menuToggleRef.current?.focus();
             }
           }}
@@ -42,7 +45,7 @@ const Header = () => {
             ref={menuToggleRef}
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(open => !open)}
+            onClick={() => setMenuState({ locationKey: location.key, open: !menuOpen })}
           >
             <span />
             <span />
@@ -59,6 +62,7 @@ const Header = () => {
               <path d="M3 6h18"/>
               <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
+            <span className="cart-toggle-label">Carrito</span>
             {itemCount > 0 && (
               <span className="cart-badge">
                 {itemCount}

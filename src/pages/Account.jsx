@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabaseConfig } from '../lib/supabaseClient';
+import './Account.css';
 
 const Account = () => {
   const {
@@ -56,16 +57,16 @@ const Account = () => {
     }
   };
 
-  if (loading) return <main className="page-container"><p>Verificando sesión...</p></main>;
+  if (loading) return <main className="page-container account-page"><p role="status">Verificando sesión…</p></main>;
 
   if (mode === 'recovery-updated') {
     return (
-      <main className="page-container checkout-container animate-fade-in">
-        <section className="checkout-content glass-panel" style={{ maxWidth: '520px', width: '100%' }}>
+      <main className="page-container account-page">
+        <section className="account-panel">
           <span className="eyebrow">RECUPERACIÓN</span>
-          <h1 className="checkout-title">Contraseña actualizada</h1>
+          <h1 className="account-title">Contraseña actualizada</h1>
           <p>Tu contraseña se guardó correctamente.</p>
-          <button type="button" className="checkout-btn" onClick={cancelPasswordRecovery}>Continuar</button>
+          <button type="button" className="button-primary account-submit" onClick={cancelPasswordRecovery}>Continuar</button>
         </section>
       </main>
     );
@@ -73,12 +74,12 @@ const Account = () => {
 
   if (mode === 'recovery' && !user) {
     return (
-      <main className="page-container checkout-container animate-fade-in">
-        <section className="checkout-content glass-panel" style={{ maxWidth: '520px', width: '100%' }}>
+      <main className="page-container account-page">
+        <section className="account-panel">
           <span className="eyebrow">RECUPERACIÓN</span>
-          <h1 className="checkout-title">Enlace no válido</h1>
+          <h1 className="account-title">Enlace no válido</h1>
           <p role="alert">El enlace de recuperación no es válido o ya venció. Solicita uno nuevo.</p>
-          <button type="button" className="category-btn" onClick={cancelPasswordRecovery}>Volver a iniciar sesión</button>
+          <button type="button" className="account-secondary" onClick={cancelPasswordRecovery}>Volver a iniciar sesión</button>
         </section>
       </main>
     );
@@ -87,14 +88,13 @@ const Account = () => {
   if (user && mode !== 'recovery' && mode !== 'recovery-request') {
     const displayName = user.user_metadata?.full_name || user.email?.split('@')[0];
     return (
-      <main className="page-container checkout-container animate-fade-in">
-        <section className="checkout-content glass-panel">
+      <main className="page-container account-page">
+        <section className="account-panel">
           <span className="eyebrow">MI CUENTA</span>
-          <h1 className="checkout-title">Hola{displayName ? `, ${displayName}` : ''}</h1>
-          <p>{user.email}</p>
+          <h1 className="account-title">Hola{displayName ? `, ${displayName}` : ''}</h1>
+          <p className="account-email">{user.email}</p>
           <button
-            className="checkout-btn"
-            style={{ marginTop: '1.5rem' }}
+            className="button-primary account-submit"
             onClick={async () => {
               setMessage('');
               try {
@@ -106,71 +106,79 @@ const Account = () => {
           >
             Cerrar sesión
           </button>
-          {message && <p className="payment-status" role="alert">{message}</p>}
+          {message && <p className="account-feedback" role="alert">{message}</p>}
         </section>
       </main>
     );
   }
 
   return (
-    <main className="page-container checkout-container animate-fade-in">
-      <section className="checkout-content glass-panel" style={{ maxWidth: '520px', width: '100%' }}>
+    <main className="page-container account-page">
+      <section className="account-panel">
         <span className="eyebrow">{mode === 'recovery' ? 'RECUPERACIÓN' : 'CLIENTES'}</span>
-        <h1 className="checkout-title">
+        <h1 className="account-title">
           {mode === 'signin' ? 'Iniciar sesión'
             : mode === 'signup' ? 'Crear cuenta'
               : mode === 'recovery-request' ? 'Recuperar contraseña'
                 : 'Establecer contraseña nueva'}
         </h1>
         {!supabaseConfig.configured && (
-          <p className="payment-status">
+          <p className="account-notice">
             Las cuentas no están configuradas. Esta vista estará disponible cuando se conecten Supabase y las variables públicas del proyecto.
           </p>
         )}
-        <form onSubmit={submit} style={{ display: 'grid', gap: '1rem' }}>
+        <form onSubmit={submit} className="account-form">
           {mode === 'signup' && (
-            <input className="form-input" aria-label="Nombre completo" placeholder="Nombre completo" value={fullName} onChange={event => setFullName(event.target.value)} required />
+            <label className="account-field">
+              <span>Nombre completo</span>
+              <input className="form-input" autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} required />
+            </label>
           )}
           {mode !== 'recovery' && (
-            <input className="form-input" type="email" aria-label="Correo electrónico" placeholder="Correo electrónico" value={email} onChange={event => setEmail(event.target.value)} required />
+            <label className="account-field">
+              <span>Correo electrónico</span>
+              <input className="form-input" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required />
+            </label>
           )}
           {mode !== 'recovery-request' && (
-            <input
-              className="form-input"
-              type="password"
-              aria-label={mode === 'recovery' ? 'Nueva contraseña' : 'Contraseña'}
-              placeholder={mode === 'recovery' ? 'Nueva contraseña' : 'Contraseña'}
-              minLength={6}
-              value={password}
-              onChange={event => setPassword(event.target.value)}
-              required
-            />
+            <label className="account-field">
+              <span>{mode === 'recovery' ? 'Nueva contraseña' : 'Contraseña'}</span>
+              <input
+                className="form-input"
+                type="password"
+                autoComplete={mode === 'recovery' || mode === 'signup' ? 'new-password' : 'current-password'}
+                minLength={6}
+                value={password}
+                onChange={event => setPassword(event.target.value)}
+                required
+              />
+            </label>
           )}
-          <button className="checkout-btn" type="submit" disabled={!supabaseConfig.configured}>
+          <button className="button-primary account-submit" type="submit" disabled={!supabaseConfig.configured}>
             {mode === 'signin' ? 'Entrar'
               : mode === 'signup' ? 'Registrarme'
                 : mode === 'recovery-request' ? 'Enviar enlace'
                   : 'Guardar contraseña'}
           </button>
         </form>
-        {(message || authError) && <p className="payment-status" role={authError ? 'alert' : 'status'}>{message || authError}</p>}
+        {(message || authError) && <p className="account-feedback" role={authError ? 'alert' : 'status'}>{message || authError}</p>}
         {mode === 'signin' && (
           <>
-            <button type="button" className="category-btn" style={{ marginTop: '1rem' }} onClick={() => { setMessage(''); setMode('recovery-request'); }}>
+            <button type="button" className="account-secondary" onClick={() => { setMessage(''); setMode('recovery-request'); }}>
               ¿Olvidaste tu contraseña?
             </button>
-            <button type="button" className="category-btn" style={{ marginTop: '.5rem' }} onClick={() => { setMessage(''); setMode('signup'); }}>
+            <button type="button" className="account-secondary" onClick={() => { setMessage(''); setMode('signup'); }}>
               Crear una cuenta nueva
             </button>
           </>
         )}
         {(mode === 'signup' || mode === 'recovery-request') && (
-          <button type="button" className="category-btn" style={{ marginTop: '1rem' }} onClick={() => { setMessage(''); setMode('signin'); }}>
+          <button type="button" className="account-secondary" onClick={() => { setMessage(''); setMode('signin'); }}>
             Ya tengo una cuenta
           </button>
         )}
         {mode === 'recovery' && user && (
-          <button type="button" className="category-btn" style={{ marginTop: '1rem' }} onClick={cancelPasswordRecovery}>
+          <button type="button" className="account-secondary" onClick={cancelPasswordRecovery}>
             Cancelar
           </button>
         )}

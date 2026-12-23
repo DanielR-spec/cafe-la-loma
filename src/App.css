@@ -1,1 +1,28 @@
 .app{min-height:100vh;display:flex;flex-direction:column}.app>main{width:100%;flex:1}
+
+.not-found-page {
+  display: grid;
+  min-height: 58vh;
+  place-items: center;
+  text-align: center;
+}
+
+.not-found-copy {
+  max-width: 560px;
+  padding: 45px 10px;
+}
+
+.not-found-copy h1 {
+  margin: 12px 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: -.04em;
+}
+
+.not-found-copy p {
+  margin-bottom: 22px;
+  color: var(--text-secondary);
+}
+
+.not-found-copy .checkout-btn {
+  display: inline-flex;
+}

@@ -1,4 +1,4 @@
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route, Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
@@ -52,12 +52,12 @@ function RoutedApp() {
           <Route path="/track/:trackingCode" element={<Tracking />} />
           <Route path="/account" element={<Account />} />
           <Route path="*" element={
-            <main className="page-container" style={{ minHeight: '50vh', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
-              <div className="glass-panel" style={{ padding: '3rem', maxWidth: '560px' }}>
+            <main className="page-container not-found-page">
+              <div className="not-found-copy">
                 <span className="eyebrow">ERROR 404</span>
                 <h1>Página no encontrada</h1>
                 <p>El enlace no corresponde a una página disponible en Café La Loma.</p>
-                <a className="checkout-btn" href="#/">Volver a la tienda</a>
+                <Link to="/" className="checkout-btn">Volver a la tienda</Link>
               </div>
             </main>
           } />

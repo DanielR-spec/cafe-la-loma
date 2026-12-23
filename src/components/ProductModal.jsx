@@ -65,6 +65,7 @@ const ProductModal = ({ product, onClose }) => {
             )}
           </div>
           <div className="modal-info">
+            <span className="eyebrow">LA SELECCIÓN</span>
             <h2 className="modal-title">{displayName}</h2>
             {isPriceLoading ? (
               <div className="price-loading" style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontStyle: 'italic', fontSize: '1.2rem' }}>Cargando precio...</div>
