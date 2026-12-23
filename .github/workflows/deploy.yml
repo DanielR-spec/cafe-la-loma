@@ -45,7 +45,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_CHECKOUT_ENABLED: ${{ vars.VITE_CHECKOUT_ENABLED }}
+          VITE_CHECKOUT_ENABLED: ${{ vars.VITE_CHECKOUT_ENABLED || 'true' }}
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
