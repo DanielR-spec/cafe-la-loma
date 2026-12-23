@@ -85,7 +85,7 @@ const Checkout = () => {
 
   const startCheckout = async event => {
     event.preventDefault();
-    if (!supabase || !user) return;
+    if (!checkoutEnabled || !supabase || !user) return;
     setCheckoutError('');
     const shippingDetails = Object.fromEntries(
       Object.entries(shipping).map(([key, value]) => [key, value.trim()])
@@ -137,96 +137,95 @@ const Checkout = () => {
         <div className="checkout-notice-icon">✳</div>
         <span className="eyebrow">PAGO SEGURO</span>
         <h2 className="checkout-title">Finaliza tu pedido</h2>
-        {!supabaseConfig.configured ? (
-          <>
-            <p>La tienda en línea todavía necesita Supabase y un proveedor de pago configurados en el servidor.</p>
-            <p className="payment-status">No se ha realizado ningún cobro. Tus productos siguen guardados en este navegador.</p>
-          </>
-        ) : loading ? (
-          <p>Verificando tu cuenta...</p>
-        ) : !user ? (
-          <>
-            {!checkoutEnabled && (
-              <p className="payment-status" role="status">
-                El pago está temporalmente deshabilitado. No se realizará ningún cobro.
-              </p>
-            )}
-            <p>Inicia sesión o crea una cuenta antes de continuar con el pago.</p>
-            <Link to="/account" className="checkout-btn checkout-back-link">Iniciar sesión</Link>
-          </>
-        ) : (
-          <>
-            {returnStatus && returnedOrderId && (
-              <section className="checkout-result" aria-live="polite">
-                <h3>Estado del pedido</h3>
-                {returnLoading ? (
-                  <p>Verificando el pago...</p>
-                ) : returnError ? (
-                  <p role="alert">{returnError}</p>
-                ) : returnedOrder ? (
-                  <>
-                    <p>{orderStatusMessages[returnedOrder.status] || 'El estado del pedido está disponible.'}</p>
-                    <p>Código de seguimiento: <strong>{returnedOrder.tracking_code}</strong></p>
-                    {returnedOrder.status === 'pending' && (
-                      <button type="button" className="category-btn" onClick={() => setRefreshCount(count => count + 1)}>
-                        Consultar estado
-                      </button>
-                    )}
-                  </>
-                ) : null}
-              </section>
-            )}
-            {!checkoutEnabled ? (
-              <p className="payment-status" role="status">
-                El pago está temporalmente deshabilitado mientras se configura y verifica el proceso seguro de envío. No se realizará ningún cobro.
-              </p>
-            ) : (
-              <form className="checkout-form" onSubmit={startCheckout}>
-                <fieldset className="shipping-fields">
-                  <legend>Datos de envío</legend>
-                  <label>
-                    Nombre del destinatario
-                    <input className="form-input" autoComplete="name" maxLength={120} value={shipping.recipientName} onChange={event => setShipping({ ...shipping, recipientName: event.target.value })} required />
-                  </label>
-                  <label>
-                    Dirección
-                    <input className="form-input" autoComplete="street-address" maxLength={250} value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} required />
-                  </label>
-                  <label>
-                    Ciudad
-                    <input className="form-input" autoComplete="address-level2" maxLength={100} value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} required />
-                  </label>
-                  <label>
-                    Departamento
-                    <input className="form-input" autoComplete="address-level1" maxLength={100} value={shipping.department} onChange={event => setShipping({ ...shipping, department: event.target.value })} required />
-                  </label>
-                  <label>
-                    Teléfono de contacto
-                    <input className="form-input" type="tel" autoComplete="tel" maxLength={25} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
-                  </label>
-                </fieldset>
-                <fieldset className="payment-provider-options">
-                  <legend>Método de pago</legend>
-                  <label>
-                    <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
-                    <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
-                  </label>
-                  {paymentProviders.stripe && (
-                    <label>
-                      <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
-                      <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
-                    </label>
-                  )}
-                </fieldset>
-                <p>El envío es gratis. Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
-                <button className="checkout-btn" type="submit" disabled={!cartItems.length || checkoutLoading || returnLoading || (Boolean(returnStatus && returnedOrderId) && !returnedOrder && !returnError) || ['paid', 'processing', 'shipped', 'completed'].includes(returnedOrder?.status)}>
-                  {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
-                </button>
-                {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
-              </form>
-            )}
-          </>
+        {!checkoutEnabled && (
+          <p className="payment-status" role="status">
+            El pago está temporalmente deshabilitado. No se realizará ningún cobro.
+          </p>
         )}
+        <form className="checkout-form" onSubmit={startCheckout}>
+          <fieldset className="shipping-fields">
+            <legend>Datos de envío</legend>
+            <label>
+              Nombre del destinatario
+              <input className="form-input" autoComplete="name" maxLength={120} value={shipping.recipientName} onChange={event => setShipping({ ...shipping, recipientName: event.target.value })} required />
+            </label>
+            <label>
+              Dirección
+              <input className="form-input" autoComplete="street-address" maxLength={250} value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} required />
+            </label>
+            <label>
+              Ciudad
+              <input className="form-input" autoComplete="address-level2" maxLength={100} value={shipping.city} onChange={event => setShipping({ ...shipping, city: event.target.value })} required />
+            </label>
+            <label>
+              Departamento
+              <input className="form-input" autoComplete="address-level1" maxLength={100} value={shipping.department} onChange={event => setShipping({ ...shipping, department: event.target.value })} required />
+            </label>
+            <label>
+              Teléfono de contacto
+              <input className="form-input" type="tel" autoComplete="tel" maxLength={25} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
+            </label>
+          </fieldset>
+          <p>Los datos se guardan al iniciar el pago. Si sales de esta página antes de pagar, tendrás que ingresarlos de nuevo.</p>
+          {!supabaseConfig.configured ? (
+            <>
+              <p>La tienda en línea todavía necesita Supabase y un proveedor de pago configurados en el servidor.</p>
+              <p className="payment-status">No se ha realizado ningún cobro. Tus productos siguen guardados en este navegador.</p>
+            </>
+          ) : loading ? (
+            <p>Verificando tu cuenta...</p>
+          ) : !user ? (
+            <>
+              <p>Inicia sesión o crea una cuenta antes de continuar con el pago.</p>
+              <Link to="/account" className="checkout-btn checkout-back-link">Iniciar sesión</Link>
+            </>
+          ) : (
+            <>
+              {returnStatus && returnedOrderId && (
+                <section className="checkout-result" aria-live="polite">
+                  <h3>Estado del pedido</h3>
+                  {returnLoading ? (
+                    <p>Verificando el pago...</p>
+                  ) : returnError ? (
+                    <p role="alert">{returnError}</p>
+                  ) : returnedOrder ? (
+                    <>
+                      <p>{orderStatusMessages[returnedOrder.status] || 'El estado del pedido está disponible.'}</p>
+                      <p>Código de seguimiento: <strong>{returnedOrder.tracking_code}</strong></p>
+                      {returnedOrder.status === 'pending' && (
+                        <button type="button" className="category-btn" onClick={() => setRefreshCount(count => count + 1)}>
+                          Consultar estado
+                        </button>
+                      )}
+                    </>
+                  ) : null}
+                </section>
+              )}
+              {checkoutEnabled && (
+                <>
+                  <fieldset className="payment-provider-options">
+                    <legend>Método de pago</legend>
+                    <label>
+                      <input type="radio" name="provider" value="mercado_pago" checked={provider === 'mercado_pago'} onChange={() => setProvider('mercado_pago')} />
+                      <span><strong>Mercado Pago</strong><small>Checkout externo para pagos locales</small></span>
+                    </label>
+                    {paymentProviders.stripe && (
+                      <label>
+                        <input type="radio" name="provider" value="stripe" checked={provider === 'stripe'} onChange={() => setProvider('stripe')} />
+                        <span><strong>Stripe</strong><small>Checkout seguro cuando la cuenta esté habilitada</small></span>
+                      </label>
+                    )}
+                  </fieldset>
+                  <p>El envío es gratis. Serás redirigido al proveedor seleccionado para completar el pago de forma segura.</p>
+                  <button className="checkout-btn" type="submit" disabled={!cartItems.length || checkoutLoading || returnLoading || (Boolean(returnStatus && returnedOrderId) && !returnedOrder && !returnError) || ['paid', 'processing', 'shipped', 'completed'].includes(returnedOrder?.status)}>
+                    {checkoutLoading ? 'Preparando pago...' : provider === 'stripe' ? 'Pagar con Stripe' : 'Pagar con Mercado Pago'}
+                  </button>
+                  {checkoutError && <p className="payment-status" role="alert">{checkoutError}</p>}
+                </>
+              )}
+            </>
+          )}
+        </form>
         <Link to="/" className="checkout-btn checkout-back-link">Volver a la tienda</Link>
       </aside>
     </main>
