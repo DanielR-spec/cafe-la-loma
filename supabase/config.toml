@@ -23,6 +23,10 @@ verify_jwt = true
 enabled = true
 verify_jwt = false
 
+[functions.whatsapp-agent]
+enabled = true
+verify_jwt = false
+
 [functions.stripe-webhook]
 enabled = false
 verify_jwt = true

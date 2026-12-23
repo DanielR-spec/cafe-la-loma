@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import BrandMark from './BrandMark';
 import './Footer.css';
 
+const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '');
+
 const Footer = () => {
   return (
     <footer className="footer">
@@ -15,6 +17,9 @@ const Footer = () => {
         <div className="footer-contact">
           <p>Una buena taza también se comparte.</p>
           <Link to="/track" className="footer-email">Consulta el estado de tu pedido</Link>
+          {whatsappNumber && (
+            <p><a href={`https://wa.me/${whatsappNumber}`} className="footer-email" target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a></p>
+          )}
         </div>
 
         <div className="footer-copyright">

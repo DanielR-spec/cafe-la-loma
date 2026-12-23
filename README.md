@@ -20,6 +20,7 @@
 - **Order tracking:** customers look up an order by its tracking code and see its progress: created, paid, in preparation, shipped, and delivered, with the carrier and tracking number when provided.
 - **Order administration:** administrators move paid orders through those states at `/#/admin`.
 - **Email:** account messages go through Resend (custom SMTP in Supabase Auth). The buyer gets a styled message with the tracking code and link when the order is paid, shipped, and delivered. The store gets a sale notice and is alerted when a payment cannot be confirmed.
+- **WhatsApp agent:** an AI support agent that answers about products and orders and calls in a person by email. It is deployed but stays off until a number and keys are added; see [docs/WHATSAPP.md](docs/WHATSAPP.md).
 
 Not included yet: catalog management in the site and catalog synchronization from Google Drive (the importer only validates and writes a local snapshot).
 
@@ -126,10 +127,10 @@ The repository's `.gitignore` excludes `.env`. Keep local configuration files an
 - The pay button needs the Actions variable `VITE_CHECKOUT_ENABLED` (the workflow defaults it to `true`), and the server only accepts checkouts when the function secret `CHECKOUT_ENABLED=true`.
 - **To stop sales**, set the function secret `CHECKOUT_ENABLED=false`. To also hide the button, set the Actions variable `VITE_CHECKOUT_ENABLED=false` and redeploy the site.
 - `MP_ACCESS_TOKEN`, `RECONCILIATION_SECRET`, and `ALLOWED_ORIGINS` are Supabase Function secrets. The scheduled job reads its copy of the reconciliation key from Supabase Vault (`reconciliation_secret`); the two must match.
-- `create-preference`, `reconcile-expired-checkouts`, `send-notifications`, and the administrator-only `reconcile-manual-checkout` are deployed. Redeploy one with `npx supabase functions deploy <name> --project-ref <ref> --use-api`; [config.toml](./supabase/config.toml) holds the per-function policy.
+- `create-preference`, `reconcile-expired-checkouts`, `send-notifications`, `whatsapp-agent`, and the administrator-only `reconcile-manual-checkout` are deployed. Redeploy one with `npx supabase functions deploy <name> --project-ref <ref> --use-api`; [config.toml](./supabase/config.toml) holds the per-function policy.
 - The `confirm-mercado-pago-payments` job polls Mercado Pago. No webhook is configured because the notification topic for this integration is not verified.
 - The `send-order-emails` job runs `send-notifications` every 2 minutes. It needs the function secrets `RESEND_API_KEY` and `ALERT_EMAIL` and sends from `pedidos@cafelaloma.co`. Calling it with `{"test": true}` sends sample messages to `ALERT_EMAIL` only.
-- Migrations `001`–`003` and `005` were applied manually, `004`, `006`, `007`, and `008` through the Supabase API, and `009` with `db query`. The CLI migration history is unreconciled: do not blindly run `db push`.
+- Migrations `001`–`003` and `005` were applied manually, `004`, `006`, `007`, and `008` through the Supabase API, and `009` and `010` with `db query`. The CLI migration history is unreconciled: do not blindly run `db push`.
 - Stripe is disabled in both the server and the interface. Keep it disabled until merchant eligibility is verified and its full payment lifecycle is integrated and tested.
 - Mercado Pago does not let a seller pay themselves: the pay button stays disabled when signed in to the seller account. Test with a different person, card, and ID.
 - How shared stock pools work: [MP_STOCK_POOL_SETUP.md](./supabase/MP_STOCK_POOL_SETUP.md). Do not duplicate balances between `inventory.quantity` and the pools.

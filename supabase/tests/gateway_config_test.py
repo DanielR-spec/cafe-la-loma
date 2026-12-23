@@ -20,6 +20,7 @@ class GatewayConfigTest(unittest.TestCase):
             "reconcile-manual-checkout": (True, True),
             "send-notifications": (True, False),
             "stripe-webhook": (False, True),
+            "whatsapp-agent": (True, False),
         }
         functions = config["functions"]
         disk_functions = {path.parent.name for path in (ROOT / "functions").glob("*/index.ts")}

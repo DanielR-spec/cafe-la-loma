@@ -142,6 +142,24 @@ export const ownerEmail = order => {
   };
 };
 
+export const handoffEmail = ({ name, phone, reason, lastMessage }) => {
+  const chat = `https://wa.me/${String(phone).replace(/\D/g, '')}`;
+  const details = [
+    ['Cliente', name || 'sin nombre'],
+    ['WhatsApp', `+${phone}`],
+    ['Qué necesita', reason],
+    ['Último mensaje', lastMessage]
+  ];
+  return {
+    subject: `Un cliente te necesita en WhatsApp · +${phone}`,
+    text: [...details.map(([label, value]) => `${label}: ${value}`), `Responder: ${chat}`].join('\n'),
+    html: layout('Un cliente te necesita', [
+      ...details.map(([label, value]) => paragraph(`${label}: ${value}`)),
+      `<p style="margin:22px 0 0"><a href="${chat}" style="display:inline-block;padding:13px 26px;background:#252821;color:#f8f5ee;font:700 14px ${SANS};text-decoration:none">Responder por WhatsApp →</a></p>`
+    ].join(''))
+  };
+};
+
 export const alertEmail = alert => {
   const lines = [
     ...(alert.check_stalled ? ['La verificación automática de pagos lleva más de 10 minutos sin ejecutarse.'] : []),
