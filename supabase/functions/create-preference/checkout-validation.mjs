@@ -18,19 +18,21 @@ export const normalizeShippingDetails = shipping => {
   const address = normalizeText(shipping.address, 250);
   const city = normalizeText(shipping.city, 100);
   const department = normalizeText(shipping.department, 100);
+  const email = normalizeText(shipping.email, 254);
   const phone = normalizeText(shipping.phone, 25);
-  const phoneDigits = phone?.replace(/\D/g, '');
+  const [, countryCode, number] = phone?.match(/^\+([1-9]\d{0,3}) ([0-9().\s-]+)$/) ?? [];
+  const numberDigits = number?.replace(/\D/g, '') ?? '';
 
   if (
     !recipientName ||
     !address ||
     !city ||
     !department ||
-    !phone ||
-    !/^[0-9+().\s-]+$/.test(phone) ||
-    !phoneDigits ||
-    phoneDigits.length < 7 ||
-    phoneDigits.length > 15
+    !email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !countryCode ||
+    numberDigits.length < 7 ||
+    countryCode.length + numberDigits.length > 15
   ) {
     return null;
   }
@@ -40,6 +42,7 @@ export const normalizeShippingDetails = shipping => {
     address,
     city,
     department,
-    phone
+    phone,
+    email
   };
 };

@@ -3,8 +3,11 @@
 Estas notas prevalecen sobre las secciones históricas de abajo, escritas antes del
 despliegue. El propietario aprobó activar pagos reales.
 
-- Migración 005 aplicada y pools cargados: 200 kg de pergamino, 200 kg de trillado
-  y 50 bolsas de cada presentación tostada o molida.
+- Migraciones 005 y 006 aplicadas y pools cargados: 200 kg de pergamino, 200 kg de trillado
+  y 50 bolsas de cada presentación tostada o molida. La 006 guarda `orders.contact_email`
+  y da al rol de servicio lectura sobre productos, variantes y perfiles.
+- El 2026-12-23 se verificó en producción, sin pagar: creación de la Order, consulta
+  periódica en estado `created` y, en una transacción revertida, la aprobación.
 - Desplegadas `create-preference`, `reconcile-expired-checkouts` y
   `reconcile-manual-checkout`. `payment-webhook` **no** está desplegada.
 - El pago se confirma consultando `/v1/orders/{id}`: el job `pg_cron`

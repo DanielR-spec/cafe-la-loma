@@ -56,7 +56,7 @@ Deno.test('lost provider response is recovered only by verified provider state',
     const requestBody = {
       provider: 'mercado_pago', idempotencyKey: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       items: [{ variantId: '44444444-4444-4444-8444-444444444444', quantity: 1 }],
-      shipping: { recipientName: 'Test', address: 'Street', city: 'Test', department: 'Test', phone: '1234567890' }
+      shipping: { recipientName: 'Test', address: 'Street', city: 'Test', department: 'Test', phone: '+57 3001234567', email: 'buyer@test.co' }
     };
     const checkoutRequest = (body: unknown) => new Request('https://edge.test/create-preference', {
       method: 'POST', headers: { Origin: 'https://checkout.test', Authorization: 'Bearer buyer-token', 'Content-Type': 'application/json' },

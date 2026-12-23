@@ -9,13 +9,15 @@ describe('checkout shipping validation', () => {
       address: ' Cra. 7 # 12-34 ',
       city: ' Bogotá ',
       department: ' Cundinamarca ',
-      phone: '+57 300 123 4567 '
+      phone: '+57 300 123 4567 ',
+      email: ' ana@correo.co '
     }), {
       recipient_name: 'Ana Gómez',
       address: 'Cra. 7 # 12-34',
       city: 'Bogotá',
       department: 'Cundinamarca',
-      phone: '+57 300 123 4567'
+      phone: '+57 300 123 4567',
+      email: 'ana@correo.co'
     });
   });
 
@@ -25,10 +27,15 @@ describe('checkout shipping validation', () => {
       address: 'Cra. 7 # 12-34',
       city: 'Bogotá',
       department: 'Cundinamarca',
-      phone: '+57 300 123 4567'
+      phone: '+57 300 123 4567',
+      email: 'ana@correo.co'
     };
 
     assert.equal(normalizeShippingDetails(null), null);
+    assert.equal(normalizeShippingDetails({ ...valid, email: 'ana@correo' }), null);
+    assert.equal(normalizeShippingDetails({ ...valid, email: undefined }), null);
+    assert.equal(normalizeShippingDetails({ ...valid, phone: '300 123 4567' }), null);
+    assert.equal(normalizeShippingDetails({ ...valid, phone: '+57 12345' }), null);
     assert.equal(normalizeShippingDetails({ ...valid, phone: 'not-a-phone' }), null);
     assert.equal(normalizeShippingDetails({ ...valid, address: 'x'.repeat(251) }), null);
     assert.equal(normalizeShippingDetails({ ...valid, city: 'Bogotá\u0000' }), null);

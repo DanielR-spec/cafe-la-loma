@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMercadoPagoOrder, validateMercadoPagoOrderResponse } from './mercado-pago-orders.mjs';
+import { buildMercadoPagoOrder, validateMercadoPagoOrderResponse, withPaidAmount } from './mercado-pago-orders.mjs';
 
 const checkout = {
   orderId: 'aa3aa350-cf70-4e16-86f3-f3495f0cf775',
@@ -22,6 +22,9 @@ describe('Checkout Pro Orders', () => {
     assert.equal(body.expiration_time, 'P1D');
     assert.equal(body.total_amount, '25000');
     assert.equal(body.items[0].unit_price, '12500');
+    // Mercado Pago rejects item codes over 30 characters, and variant ids are 36.
+    const uuidItem = { ...checkout.items[0], id: checkout.orderId };
+    assert.ok((buildMercadoPagoOrder({ ...checkout, items: [uuidItem] }).items[0].external_code ?? '').length <= 30);
     assert.equal(body.external_reference, checkout.orderId);
     assert.deepEqual(body.payer, { email: checkout.email });
     assert.equal(body.config.online.success_url, checkout.returnUrls.success);
@@ -37,6 +40,14 @@ describe('Checkout Pro Orders', () => {
       { items: [{ ...checkout.items[0], unitPrice: 0 }] },
       { items: [{ ...checkout.items[0], quantity: Number.MAX_SAFE_INTEGER }] }
     ]) assert.throws(() => buildMercadoPagoOrder({ ...checkout, ...override }));
+  });
+
+  it('fills the paid amount that unpaid orders omit without inventing payments', () => {
+    assert.equal(withPaidAmount({ status: 'created' }).total_paid_amount, '0');
+    assert.equal(withPaidAmount({
+      status: 'processed', transactions: { payments: [{ paid_amount: '30000.00' }] }
+    }).total_paid_amount, '30000');
+    assert.equal(withPaidAmount({ status: 'processed', total_paid_amount: '10.00' }).total_paid_amount, '10.00');
   });
 
   it('validates provider reference, amount, country, currency, and redirect domain', () => {

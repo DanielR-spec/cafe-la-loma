@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { makeReconciliationEventId, sameSecret } from './reconciliation.mjs';
-import { getRecoverableCheckoutUrl } from '../create-preference/mercado-pago-orders.mjs';
+import { getRecoverableCheckoutUrl, withPaidAmount } from '../create-preference/mercado-pago-orders.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const PAGE_SIZE = 50;
@@ -73,6 +73,10 @@ Deno.serve(async request => {
     return true;
   };
   const reconcile = async (checkout: { order_id: string; provider_reference: string; can_reconcile: boolean }) => {
+    const fail = (reason: string, detail?: unknown) => {
+      console.error('Unable to confirm payment', checkout.order_id, reason, detail ?? '');
+      return false;
+    };
     let providerResponse;
     try {
       providerResponse = await fetch(
@@ -83,22 +87,22 @@ Deno.serve(async request => {
         }
       );
     } catch {
-      return false;
+      return fail('provider_unreachable');
     }
-    if (!providerResponse.ok) return false;
+    if (!providerResponse.ok) return fail('provider_status', providerResponse.status);
 
     let providerOrder;
     try {
-      providerOrder = await providerResponse.json();
+      providerOrder = withPaidAmount(await providerResponse.json());
     } catch {
-      return false;
+      return fail('invalid_provider_response');
     }
     if (
       providerOrder?.id !== checkout.provider_reference ||
       providerOrder?.external_reference !== checkout.order_id ||
       !checkout.can_reconcile
     ) {
-      return false;
+      return fail('order_mismatch');
     }
 
     const eventId = await makeReconciliationEventId(providerOrder);
@@ -108,7 +112,12 @@ Deno.serve(async request => {
       p_provider_order: providerOrder,
       p_checkout_url: getRecoverableCheckoutUrl(providerOrder)
     });
-    return !reconcileError && ['pending', 'approved', 'rejected', 'cancelled', 'refunded', 'duplicate'].includes(result);
+    if (!reconcileError && ['pending', 'approved', 'rejected', 'cancelled', 'refunded', 'duplicate'].includes(result)) return true;
+    return fail('not_applied', {
+      error: reconcileError?.message, result, status: providerOrder.status, detail: providerOrder.status_detail,
+      currency: providerOrder.currency, country: providerOrder.country_code,
+      total: providerOrder.total_amount, paid: providerOrder.total_paid_amount ?? null
+    });
   };
   for (;;) {
     const { data: checkouts, error: lookupError } = await admin.rpc(

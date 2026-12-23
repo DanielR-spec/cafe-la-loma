@@ -8,6 +8,11 @@ import { checkoutRequestStorageKey, resolveCheckoutError } from '../lib/checkout
 import './Checkout.css';
 
 const money = value => `$ ${Math.round(value).toLocaleString('es-CO')}`;
+const phoneCountries = [
+  ['+57', 'Colombia'], ['+1', 'EE. UU. / Canadá'], ['+52', 'México'], ['+593', 'Ecuador'],
+  ['+51', 'Perú'], ['+58', 'Venezuela'], ['+507', 'Panamá'], ['+56', 'Chile'],
+  ['+54', 'Argentina'], ['+55', 'Brasil'], ['+34', 'España']
+];
 const orderStatusMessages = {
   pending: 'El pago está pendiente de confirmación del proveedor.',
   paid: 'Pago confirmado.',
@@ -28,9 +33,11 @@ const Checkout = () => {
   const [provider, setProvider] = useState(paymentProviders.mercadoPago ? 'mercado_pago' : 'stripe');
   const [shipping, setShipping] = useState({
     recipientName: '',
+    email: '',
     address: '',
     city: '',
     department: '',
+    phoneCode: '+57',
     phone: ''
   });
   const [returnedOrder, setReturnedOrder] = useState(null);
@@ -41,13 +48,12 @@ const Checkout = () => {
   const returnStatus = searchParams.get('status');
 
   useEffect(() => {
-    const accountName = user?.user_metadata?.full_name;
-    if (accountName) {
-      setShipping(current => ({
-        ...current,
-        recipientName: current.recipientName || accountName
-      }));
-    }
+    if (!user) return;
+    setShipping(current => ({
+      ...current,
+      recipientName: current.recipientName || user.user_metadata?.full_name || '',
+      email: current.email || user.email || ''
+    }));
   }, [user]);
 
   useEffect(() => {
@@ -70,12 +76,15 @@ const Checkout = () => {
           if (activeProvider === 'mercado_pago' || activeProvider === 'stripe') {
             setProvider(activeProvider);
           }
+          const [, savedCode, savedPhone] = order.shipping_phone?.match(/^(\+\d+) (.+)$/) ?? [];
           setShipping(current => ({
             recipientName: order.recipient_name || current.recipientName,
+            email: order.contact_email || current.email,
             address: order.shipping_address || current.address,
             city: order.shipping_city || current.city,
             department: order.shipping_department || current.department,
-            phone: order.shipping_phone || current.phone
+            phoneCode: savedCode || current.phoneCode,
+            phone: savedPhone || order.shipping_phone || current.phone
           }));
         }
       })
@@ -95,17 +104,22 @@ const Checkout = () => {
     event.preventDefault();
     if (!checkoutEnabled || !supabase || !user) return;
     setCheckoutError('');
-    const shippingDetails = Object.fromEntries(
+    const { phoneCode, ...shippingDetails } = Object.fromEntries(
       Object.entries(shipping).map(([key, value]) => [key, value.trim()])
     );
     if (Object.values(shippingDetails).some(value => !value)) {
       setCheckoutError('Completa todos los datos de envío para continuar.');
       return;
     }
-    if (shippingDetails.phone.replace(/\D/g, '').length < 7) {
-      setCheckoutError('Ingresa un teléfono de contacto válido.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shippingDetails.email)) {
+      setCheckoutError('Ingresa un correo electrónico válido.');
       return;
     }
+    if (!/^[0-9().\s-]+$/.test(shippingDetails.phone) || shippingDetails.phone.replace(/\D/g, '').length < 7) {
+      setCheckoutError('Ingresa un teléfono de contacto válido, sin el código del país.');
+      return;
+    }
+    shippingDetails.phone = `${phoneCode} ${shippingDetails.phone}`;
     setCheckoutLoading(true);
 
     const items = cartItems.map(item => ({
@@ -167,6 +181,10 @@ const Checkout = () => {
               <input className="form-input" autoComplete="name" maxLength={120} value={shipping.recipientName} onChange={event => setShipping({ ...shipping, recipientName: event.target.value })} required />
             </label>
             <label>
+              Correo electrónico
+              <input className="form-input" type="email" autoComplete="email" maxLength={254} value={shipping.email} onChange={event => setShipping({ ...shipping, email: event.target.value })} required />
+            </label>
+            <label>
               Dirección
               <input className="form-input" autoComplete="street-address" maxLength={250} value={shipping.address} onChange={event => setShipping({ ...shipping, address: event.target.value })} required />
             </label>
@@ -180,7 +198,12 @@ const Checkout = () => {
             </label>
             <label>
               Teléfono de contacto
-              <input className="form-input" type="tel" autoComplete="tel" maxLength={25} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
+              <span className="phone-field">
+                <select className="form-input" aria-label="Código del país" autoComplete="tel-country-code" value={shipping.phoneCode} onChange={event => setShipping({ ...shipping, phoneCode: event.target.value })}>
+                  {phoneCountries.map(([code, country]) => <option key={code} value={code}>{code} {country}</option>)}
+                </select>
+                <input className="form-input" type="tel" aria-label="Teléfono de contacto" autoComplete="tel-national" maxLength={18} value={shipping.phone} onChange={event => setShipping({ ...shipping, phone: event.target.value })} required />
+              </span>
             </label>
           </fieldset>
           <p>Los datos se guardan al iniciar el pago. Si sales de esta página antes de pagar, tendrás que ingresarlos de nuevo.</p>

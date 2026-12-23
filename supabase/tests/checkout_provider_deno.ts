@@ -49,7 +49,7 @@ Deno.test('Stripe is rejected before reservation or provider calls, even with cr
           provider: 'stripe',
           idempotencyKey: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
           items: [{ variantId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', quantity: 1 }],
-          shipping: { recipientName: 'Test', address: 'Street', city: 'Test', department: 'Test', phone: '1234567890' }
+          shipping: { recipientName: 'Test', address: 'Street', city: 'Test', department: 'Test', phone: '+57 3001234567', email: 'buyer@test.co' }
         })
       }));
       const body = await response.json();

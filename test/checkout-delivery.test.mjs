@@ -23,7 +23,7 @@ test('checkout shows delivery fields without enabling payment', async () => {
       )
     ));
 
-    for (const label of ['Nombre del destinatario', 'Dirección', 'Ciudad', 'Departamento', 'Teléfono de contacto']) {
+    for (const label of ['Nombre del destinatario', 'Correo electrónico', 'Dirección', 'Ciudad', 'Departamento', 'Código del país', 'Teléfono de contacto']) {
       assert.match(html, new RegExp(label));
     }
     assert.match(html, /El pago está temporalmente deshabilitado/);

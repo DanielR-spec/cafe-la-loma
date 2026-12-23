@@ -211,9 +211,6 @@ Deno.serve(async request => {
   if (provider === 'mercado_pago' && !mpAccessToken) {
     return jsonResponse({ error: 'Mercado Pago is not configured.' }, 503, origin);
   }
-  if (provider === 'mercado_pago' && !user.email?.trim()) {
-    return jsonResponse({ error: 'A buyer email is required.' }, 400, origin);
-  }
   if (provider === 'stripe' && !stripeSecretKey) {
     return jsonResponse({ error: 'Stripe is not configured.' }, 503, origin);
   }
@@ -306,7 +303,7 @@ Deno.serve(async request => {
     try {
       orderRequest = buildMercadoPagoOrder({
         orderId: savedOrderId,
-        email: user.email,
+        email: shipping.email,
         items: checkedVariants.map(variant => {
           const requested = requestedItems.find(item => item.variantId === variant.id);
           if (!requested) throw new Error('Checkout variant is missing from cart');
@@ -364,6 +361,9 @@ Deno.serve(async request => {
       return jsonResponse({ error: 'Payment outcome is unknown. Contact support before trying again.' }, 502, origin);
     }
     if (!providerResponse.ok) {
+      const detail = await providerResponse.text().catch(() => '');
+      console.error('Mercado Pago rejected the order', providerResponse.status,
+        detail.replace(/[^\s"@]+@[^\s"@]+/g, '[email]').slice(0, 800));
       await markAmbiguous('provider_rejected');
       return jsonResponse({ error: 'Payment provider request needs reconciliation. Contact support before trying again.' }, 502, origin);
     }

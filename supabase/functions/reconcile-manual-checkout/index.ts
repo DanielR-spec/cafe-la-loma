@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { isUuid } from '../create-preference/checkout-idempotency.mjs';
-import { getRecoverableCheckoutUrl } from '../create-preference/mercado-pago-orders.mjs';
+import { getRecoverableCheckoutUrl, withPaidAmount } from '../create-preference/mercado-pago-orders.mjs';
 
 const respond = (body: unknown, status: number) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json' }
@@ -98,7 +98,7 @@ Deno.serve(async request => {
 
   let providerOrder;
   try {
-    providerOrder = await providerResponse.json();
+    providerOrder = withPaidAmount(await providerResponse.json());
   } catch {
     return respond({ error: 'Provider returned an invalid response' }, 502);
   }

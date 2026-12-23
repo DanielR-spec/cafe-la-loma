@@ -32,7 +32,6 @@ export const buildMercadoPagoOrder = ({ orderId, email, items, returnUrls }) => 
     ) throw new TypeError('Invalid Mercado Pago item');
     total += item.quantity * item.unitPrice;
     return {
-      external_code: item.id,
       title: item.title,
       quantity: item.quantity,
       unit_price: String(item.unitPrice)
@@ -58,6 +57,14 @@ export const buildMercadoPagoOrder = ({ orderId, email, items, returnUrls }) => 
       }
     }
   };
+};
+
+// Orders without a payment yet omit total_paid_amount; derive it from their transactions.
+export const withPaidAmount = order => {
+  if (!order || order.total_paid_amount != null) return order;
+  const paid = (order.transactions?.payments ?? [])
+    .reduce((sum, payment) => sum + Number(payment.paid_amount ?? 0), 0);
+  return { ...order, total_paid_amount: String(paid) };
 };
 
 export const validateMercadoPagoOrderResponse = (response, expected) => {

@@ -20,7 +20,8 @@ export const createCheckoutRequestHash = async ({ provider, items, shipping }) =
       address: shipping.address,
       city: shipping.city,
       department: shipping.department,
-      phone: shipping.phone
+      phone: shipping.phone,
+      email: shipping.email
     }
   });
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
