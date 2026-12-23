@@ -3,6 +3,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabaseConfig } from '../lib/supabaseClient';
 import './Account.css';
 
+const errorMessages = {
+  over_email_send_rate_limit: 'Se alcanzó el límite de correos por hora. Intenta de nuevo más tarde.',
+  same_password: 'La contraseña nueva debe ser diferente de la anterior.',
+  invalid_credentials: 'El correo o la contraseña no son correctos.'
+};
+
 const Account = () => {
   const {
     user,
@@ -21,6 +27,11 @@ const Account = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  // Set by links that send a visitor here, and by used or expired email links.
+  const [{ next, linkExpired }] = useState(() => {
+    const query = new URLSearchParams(window.location.hash.split('?')[1]);
+    return { next: query.get('next'), linkExpired: query.get('link') === 'expired' };
+  });
 
   useEffect(() => {
     if (passwordRecovery && mode !== 'recovery-updated') setMode('recovery');
@@ -51,9 +62,13 @@ const Account = () => {
       if (result.error) throw result.error;
       if (mode === 'signup' && !result.data.session) {
         setMessage('Revisa tu correo para confirmar la cuenta.');
+      } else if (next === 'checkout') {
+        window.location.hash = '#/checkout';
+      } else if (next === 'favorites') {
+        window.location.hash = '#/?tab=favorites';
       }
     } catch (error) {
-      setMessage(error.message || 'No fue posible completar la solicitud.');
+      setMessage(errorMessages[error.code] || error.message || 'No fue posible completar la solicitud.');
     }
   };
 
@@ -93,6 +108,9 @@ const Account = () => {
           <span className="eyebrow">MI CUENTA</span>
           <h1 className="account-title">Hola{displayName ? `, ${displayName}` : ''}</h1>
           <p className="account-email">{user.email}</p>
+          {linkExpired && (
+            <p className="account-notice" role="alert">El enlace del correo no es válido o ya venció. Tu sesión sigue abierta.</p>
+          )}
           <button
             className="button-primary account-submit"
             onClick={async () => {
@@ -125,6 +143,11 @@ const Account = () => {
         {!supabaseConfig.configured && (
           <p className="account-notice">
             Las cuentas no están configuradas. Esta vista estará disponible cuando se conecten Supabase y las variables públicas del proyecto.
+          </p>
+        )}
+        {linkExpired && mode === 'signin' && !message && (
+          <p className="account-notice" role="alert">
+            El enlace del correo no es válido o ya venció. Si querías cambiar tu contraseña, pide uno nuevo en «¿Olvidaste tu contraseña?».
           </p>
         )}
         <form onSubmit={submit} className="account-form">

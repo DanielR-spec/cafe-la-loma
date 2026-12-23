@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate, Link } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
 import ProductModal from '../components/ProductModal';
 import BrandArtwork from '../components/BrandArtwork';
 import { fetchCatalog } from '../lib/marketplace';
 import { supabaseConfig } from '../lib/supabaseClient';
 import { catalogPreview } from '../lib/catalogPreview';
+import { useFavorites } from '../contexts/FavoritesContext';
 import './Home.css';
 
 const Home = () => {
@@ -18,6 +19,8 @@ const Home = () => {
   const [catalog, setCatalog] = useState(catalogPreview);
   const [catalogLoading, setCatalogLoading] = useState(supabaseConfig.configured);
   const [catalogError, setCatalogError] = useState('');
+  const { signedIn, favoriteIds, favoritesLoading, favoritesError } = useFavorites();
+  const showingFavorites = tab === 'favorites';
 
   useEffect(() => {
     if (!supabaseConfig.configured) return undefined;
@@ -70,8 +73,8 @@ const Home = () => {
     document.getElementById('catalogo')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   };
   const visibleProducts = useMemo(() => catalog.filter(product => {
-    const matchesTab = tab === 'deals'
-      ? product.isSuperDeal || product.isTrending
+    const matchesTab = showingFavorites
+      ? favoriteIds.has(product.prodId)
       : category === 'Todo' || product.categoria === category;
     const normalizedSearch = searchText.trim().toLocaleLowerCase('es');
     const matchesSearch = !normalizedSearch
@@ -79,7 +82,24 @@ const Home = () => {
         .toLocaleLowerCase('es')
         .includes(normalizedSearch);
     return matchesTab && matchesSearch;
-  }), [catalog, tab, category, searchText]);
+  }), [catalog, showingFavorites, favoriteIds, category, searchText]);
+
+  const renderProducts = () => {
+    if (showingFavorites && !signedIn) {
+      return (
+        <div className="catalog-message" role="status">
+          <Link to="/account?next=favorites">Inicia sesión</Link> para guardar y ver tus favoritos.
+        </div>
+      );
+    }
+    if (showingFavorites && favoritesLoading) {
+      return <div className="catalog-message" role="status">Cargando favoritos…</div>;
+    }
+    if (showingFavorites && favoriteIds.size === 0) {
+      return <div className="catalog-message" role="status">Aún no tienes favoritos. Toca el corazón de un café para guardarlo.</div>;
+    }
+    return <ProductGrid products={visibleProducts} />;
+  };
 
   return (
     <main className="page-container home-page">
@@ -108,7 +128,7 @@ const Home = () => {
             <span className="chapter-number">02</span>
             <div>
               <span className="eyebrow">LA SELECCIÓN</span>
-              <h2>{tab === 'deals' ? 'Para volver a elegir' : 'Explora el café de La Loma'}</h2>
+              <h2>{showingFavorites ? 'Para volver a elegir' : 'Explora el café de La Loma'}</h2>
             </div>
           </div>
           <p>Formatos y disponibilidad se muestran<br />según la información publicada.<br />Imágenes ilustrativas.</p>
@@ -119,8 +139,8 @@ const Home = () => {
               <button
                 key={item}
                 onClick={() => setSearchParams({ tab: 'categories', category: item })}
-                className={`category-btn ${tab !== 'deals' && category === item ? 'active' : ''}`}
-                aria-pressed={tab !== 'deals' && category === item}
+                className={`category-btn ${!showingFavorites && category === item ? 'active' : ''}`}
+                aria-pressed={!showingFavorites && category === item}
               >
                 {item}
               </button>
@@ -136,9 +156,9 @@ const Home = () => {
               onChange={event => setSearchText(event.target.value)}
             />
             <button
-              className={`deals-filter ${tab === 'deals' ? 'active' : ''}`}
-              onClick={() => setSearchParams({ tab: 'deals' })}
-              aria-pressed={tab === 'deals'}
+              className={`deals-filter ${showingFavorites ? 'active' : ''}`}
+              onClick={() => setSearchParams({ tab: 'favorites' })}
+              aria-pressed={showingFavorites}
             >
               Favoritos <span aria-hidden="true">↗</span>
             </button>
@@ -149,7 +169,8 @@ const Home = () => {
         ) : (
           <>
             {catalogError && <p className="catalog-error" role="alert">{catalogError}</p>}
-            <ProductGrid products={visibleProducts} />
+            {favoritesError && <p className="catalog-error" role="alert">{favoritesError}</p>}
+            {renderProducts()}
           </>
         )}
       </section>

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
-test('checkout shows delivery fields without enabling payment', async () => {
+test('checkout hides delivery fields until the customer signs in', async () => {
   const previousCheckoutEnabled = process.env.VITE_CHECKOUT_ENABLED;
   process.env.VITE_CHECKOUT_ENABLED = 'false';
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
@@ -23,13 +23,8 @@ test('checkout shows delivery fields without enabling payment', async () => {
       )
     ));
 
-    for (const label of ['Nombre del destinatario', 'Correo electrónico', 'Dirección', 'Ciudad', 'Departamento', 'Código del país', 'Teléfono de contacto']) {
-      assert.match(html, new RegExp(label));
-    }
     assert.match(html, /El pago está temporalmente deshabilitado/);
-    assert.ok(html.indexOf('El pago está temporalmente deshabilitado') < html.indexOf('Datos de envío'));
-    assert.match(html, /Los datos se guardan al iniciar el pago/);
-    assert.doesNotMatch(html, />Pagar con (Mercado Pago|Stripe)</);
+    assert.doesNotMatch(html, /Datos de envío|<input|>Pagar con (Mercado Pago|Stripe)</);
   } finally {
     if (previousWindow === undefined) delete globalThis.window;
     else globalThis.window = previousWindow;

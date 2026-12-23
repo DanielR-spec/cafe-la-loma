@@ -42,6 +42,33 @@ export const fetchProductBySlug = async slug => {
   return data;
 };
 
+export const fetchFavoriteIds = async userId => {
+  const { data, error } = await requireSupabase().from('favorites').select('product_id').eq('user_id', userId);
+  if (error) throw error;
+  return data.map(favorite => favorite.product_id);
+};
+
+export const setFavorite = async (userId, productId, favorite) => {
+  const table = requireSupabase().from('favorites');
+  const { error } = favorite
+    ? await table.upsert({ user_id: userId, product_id: productId }, { onConflict: 'user_id,product_id', ignoreDuplicates: true })
+    : await table.delete().eq('user_id', userId).eq('product_id', productId);
+  if (error) throw error;
+};
+
+// Filtered by user because administrators can read every order.
+export const fetchLastShipping = async userId => {
+  const { data, error } = await requireSupabase()
+    .from('orders')
+    .select('recipient_name, contact_email, shipping_address, shipping_city, shipping_department, shipping_phone')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+};
+
 export const fetchOrderById = async orderId => {
   if (typeof orderId !== 'string' || !orderId.trim()) throw new TypeError('An order id is required.');
 

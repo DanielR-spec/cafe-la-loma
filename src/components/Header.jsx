@@ -13,8 +13,8 @@ const Header = () => {
   const closeMenu = () => setMenuState({ locationKey: location.key, open: false });
   const { pathname, search } = location;
   const currentTab = new URLSearchParams(search).get('tab') || 'categories';
-  const isStoreActive = pathname === '/' && currentTab !== 'deals';
-  const isFavoritesActive = pathname === '/' && currentTab === 'deals';
+  const isStoreActive = pathname === '/' && currentTab !== 'favorites';
+  const isFavoritesActive = pathname === '/' && currentTab === 'favorites';
 
   return (
     <header className="header">
@@ -35,7 +35,7 @@ const Header = () => {
         >
           <div className="nav-menu">
             <Link to="/?tab=categories" className="nav-item" aria-current={isStoreActive ? 'page' : undefined} onClick={closeMenu}>La tienda</Link>
-            <Link to="/?tab=deals" className="nav-item" aria-current={isFavoritesActive ? 'page' : undefined} onClick={closeMenu}>Favoritos</Link>
+            <Link to="/?tab=favorites" className="nav-item" aria-current={isFavoritesActive ? 'page' : undefined} onClick={closeMenu}>Favoritos</Link>
             <NavLink to="/track" className="nav-item" onClick={closeMenu}>Mis pedidos</NavLink>
             <NavLink to="/account" className="nav-item" onClick={closeMenu}>Mi cuenta</NavLink>
           </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCart } from '../contexts/CartContext';
 import { Link } from 'react-router-dom';
+import FavoriteButton from './FavoriteButton';
 import './ProductCard.css';
 
 const getProductName = (product) => {
@@ -66,6 +67,9 @@ const ProductCard = ({ product }) => {
   return (
     <>
       <div className="product-card glass-panel">
+        {product.prodId && (
+          <FavoriteButton productId={product.prodId} productName={computedName} className="on-card" />
+        )}
         <Link
           className="product-image-container"
           to={`/product/${product.slug || product.id}`}

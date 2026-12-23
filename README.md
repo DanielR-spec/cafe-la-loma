@@ -15,12 +15,14 @@
 - Product browsing includes categories, search, product detail modals, and a browser-persisted cart.
 - Supabase Auth customer sign-in and registration screens are implemented. The Supabase project has the marketplace schema and row-level security policies.
 - Account recovery and password-reset screens are implemented; the Supabase Auth Site URL and redirect allowlist must include the custom domain for reset links to work.
+- **Custom SMTP is not configured.** Confirmation and recovery emails use Supabase's shared test mailer, limited to 2 emails per hour for the whole project; Supabase does not intend it for production. Configure an email provider under Authentication → SMTP before promoting the store.
+- Signed-in customers can save favorite products (`favorites` table, row-level security per user). The delivery form is shown only to signed-in customers and is prefilled from their latest order.
 - Checkout Pro Orders creation runs in a Supabase Edge Function, and a scheduled function confirms each payment by reading the Mercado Pago Order. Provider redirects are never treated as payment confirmation.
 - Checkout requests use persistent idempotency keys and transactional inventory pools.
 - Order tracking calls the Supabase tracking-code lookup function.
 - There is no admin catalog-management interface yet. Products and inventory must be managed through Supabase until one is built.
 - The Drive importer validates a Google Sheet and Drive image metadata into a local JSON snapshot. It does not import that snapshot into Supabase or publish private Drive assets.
-- The approved catalog and transactional stock pools are loaded in production. Migrations `002`, `003`, and `005` were applied manually; their CLI migration-history state has not been reconciled. See [PAYMENTS.md](./supabase/PAYMENTS.md) for the current payment status and open items.
+- The approved catalog and transactional stock pools are loaded in production. Migrations `002`, `003`, and `005` were applied manually and `006` and `007` through the Supabase API; the CLI migration history has not been reconciled. See [PAYMENTS.md](./supabase/PAYMENTS.md) for the current payment status and open items.
 
 ## Technology Stack
 

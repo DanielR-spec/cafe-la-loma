@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useCart } from '../contexts/CartContext';
+import FavoriteButton from './FavoriteButton';
 import './ProductModal.css';
 
 const formatAndInflatePrice = (price) => {
@@ -70,6 +71,9 @@ const ProductModal = ({ product, onClose }) => {
           <div className="modal-info">
             <span className="eyebrow">LA SELECCIÓN</span>
             <h2 className="modal-title">{displayName}</h2>
+            {product.prodId && (
+              <FavoriteButton productId={product.prodId} productName={product.nombre} />
+            )}
             {isPriceLoading ? (
               <div className="price-loading" style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontStyle: 'italic', fontSize: '1.2rem' }}>Cargando precio...</div>
             ) : (

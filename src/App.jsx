@@ -11,8 +11,14 @@ import Tracking from './pages/Tracking';
 import Account from './pages/Account';
 import { CartProvider } from './contexts/CartContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { FavoritesProvider } from './contexts/FavoritesContext';
 import './index.css';
 import './App.css';
+
+// Supabase reports a used or expired email link in the hash, which is not a route.
+if (typeof window !== 'undefined' && /^#error=.*error_code=/.test(window.location.hash)) {
+  window.history.replaceState(null, '', `${window.location.pathname}#/account?link=expired`);
+}
 
 const titles = {
   '/': 'Café La Loma — Café colombiano de origen',
@@ -74,9 +80,11 @@ function RoutedApp() {
 function App() {
   return (
     <AuthProvider>
-      <CartProvider>
-        <RoutedApp />
-      </CartProvider>
+      <FavoritesProvider>
+        <CartProvider>
+          <RoutedApp />
+        </CartProvider>
+      </FavoritesProvider>
     </AuthProvider>
   );
 }

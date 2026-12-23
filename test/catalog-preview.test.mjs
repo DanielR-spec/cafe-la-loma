@@ -66,6 +66,7 @@ test('multi-variant products show an options link and the selected variant image
     const { CartProvider } = await server.ssrLoadModule('/src/contexts/CartContext.jsx');
     const product = {
       id: 'tostado',
+      prodId: 'product-1',
       nombre: 'Caturra · Tostado',
       pCombo: 32000,
       img: '/default.jpg',
@@ -85,6 +86,8 @@ test('multi-variant products show an options link and the selected variant image
     assert.match(html, /href="\/product\/tostado"[^>]*>Ver opciones<\/a>/);
     assert.match(html, /src="\/250\.jpg" alt="Caturra · Tostado · 250 g"/);
     assert.match(html, />500 g<\/button>/);
+    assert.match(html, /aria-label="Inicia sesión para guardar Caturra · Tostado en favoritos"/);
+    assert.match(html, /href="\/account\?next=favorites"/);
   } finally {
     if (previousStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previousStorage;
