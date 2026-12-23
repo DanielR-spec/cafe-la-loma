@@ -146,6 +146,11 @@ const Checkout = () => {
           <p>Verificando tu cuenta...</p>
         ) : !user ? (
           <>
+            {!checkoutEnabled && (
+              <p className="payment-status" role="status">
+                El pago está temporalmente deshabilitado. No se realizará ningún cobro.
+              </p>
+            )}
             <p>Inicia sesión o crea una cuenta antes de continuar con el pago.</p>
             <Link to="/account" className="checkout-btn checkout-back-link">Iniciar sesión</Link>
           </>

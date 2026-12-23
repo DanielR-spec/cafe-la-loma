@@ -27,7 +27,9 @@ function DocumentMeta() {
   useEffect(() => {
     const title = pathname.startsWith('/track')
       ? 'Rastrea tu pedido — Café La Loma'
-      : titles[pathname] || 'Página no encontrada — Café La Loma';
+      : pathname.startsWith('/product/')
+        ? 'Detalles del producto — Café La Loma'
+        : titles[pathname] || 'Página no encontrada — Café La Loma';
     document.title = title;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
